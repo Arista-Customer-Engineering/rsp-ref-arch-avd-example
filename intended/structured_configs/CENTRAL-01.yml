@@ -1,0 +1,975 @@
+aaa_authentication:
+  login:
+    console: local
+aaa_authorization:
+  exec:
+    default: local
+aaa_root:
+  disabled: true
+config_end: true
+enable_password:
+  disabled: true
+eos_cli: "\n                router bgp 65000\n                 route-distinguisher\n                   assignment auto address-family
+  l2-evpn\n                   assignment auto address-family l3-vrf\n                   address-family evpn\n                      route
+  type ethernet-segment route-target auto"
+errdisable:
+  recovery:
+    interval: 30
+ethernet_interfaces:
+- name: Ethernet35/1
+  description: P2P_CENTRAL-02_Ethernet35/1
+  shutdown: false
+  channel_group:
+    id: 351
+    mode: active
+  peer: CENTRAL-02
+  peer_interface: Ethernet35/1
+  peer_type: pe_full
+- name: Ethernet31/1
+  description: P2P_TRANSIT-EDGE-01_Ethernet31/1
+  shutdown: false
+  channel_group:
+    id: 311
+    mode: active
+  peer: TRANSIT-EDGE-01
+  peer_interface: Ethernet31/1
+  peer_type: pe_rr
+- name: Ethernet24/1
+  description: P2P_CENTRAL-AWE-01_Ethernet7
+  shutdown: false
+  channel_group:
+    id: 241
+    mode: active
+  peer: CENTRAL-AWE-01
+  peer_interface: Ethernet7
+  peer_type: awe_rr
+- name: Ethernet23/1
+  description: Brownfield Network CORE-01 Peering
+  shutdown: false
+  vrf: INTERNET
+  ip_address: 172.31.255.0/31
+  ipv6_enable: true
+  ipv6_address: 2601::1/127
+  ipv6_nd_ra_disabled: true
+  channel_group:
+    id: 231
+    mode: active
+  peer: FIZZBUZZ-02
+  peer_interface: Ethernet45/1
+  peer_type: l3_interface
+  switchport:
+    enabled: false
+- name: Ethernet20.20
+  description: CG-NAT-01
+  shutdown: false
+  vrf: CG_NAT
+  encapsulation_dot1q:
+    vlan: 20
+  ip_address: 192.51.100.15/31
+  peer_type: l3_interface
+- name: Ethernet7/1
+  shutdown: false
+  lldp:
+    transmit: false
+    receive: false
+  peer_type: point_to_point_service
+  switchport:
+    enabled: false
+- name: Ethernet8/1
+  shutdown: false
+  channel_group:
+    id: 81
+    mode: active
+  peer_type: point_to_point_service
+- name: Ethernet10/1
+  shutdown: false
+  channel_group:
+    id: 101
+    mode: active
+  peer_type: point_to_point_service
+- name: Ethernet9/1.1
+  description: 'VPWS: Unmatched Subinterface'
+  shutdown: false
+  encapsulation_vlan:
+    client:
+      encapsulation: unmatched
+      vlan: 1
+    network:
+      encapsulation: client
+  peer_type: point_to_point_service
+- name: Ethernet9/1
+  shutdown: false
+  peer_type: l3_interface
+  switchport:
+    enabled: false
+- name: Ethernet20
+  shutdown: false
+  peer_type: l3_interface
+  switchport:
+    enabled: false
+- name: Ethernet1/1
+  description: ENDPOINTS_PON_PON-SHELF-01_CARD A
+  shutdown: false
+  channel_group:
+    id: 11
+    mode: active
+  peer: PON-SHELF-01
+  peer_interface: CARD A
+  peer_type: endpoints_pon
+- name: Ethernet15/1
+  description: ENDPOINTS_MACVRF_MAC_VRF_SUBINT_UNMATCHED_WITH_MULTI_CustRtr Te0/1/1
+  shutdown: false
+  channel_group:
+    id: 151
+    mode: active
+  peer: MAC_VRF_SUBINT_UNMATCHED_WITH_MULTI
+  peer_interface: CustRtr Te0/1/1
+  peer_type: endpoints_macvrf
+event_monitor:
+  enabled: true
+hostname: CENTRAL-01
+interface_defaults:
+  ethernet:
+    shutdown: true
+  mtu: 9100
+ip_community_lists:
+- name: PROVIDER
+  entries:
+  - action: permit
+    communities:
+    - 65000:64496
+- name: BLACKHOLE
+  entries:
+  - action: permit
+    communities:
+    - 65000:666
+- name: TRANSIT
+  entries:
+  - action: permit
+    communities:
+    - 65000:1000
+- name: CACHES
+  entries:
+  - action: permit
+    communities:
+    - 65000:2000
+- name: PEERINGS
+  entries:
+  - action: permit
+    communities:
+    - 65000:3000
+- name: CUSTOMERS
+  entries:
+  - action: permit
+    communities:
+    - 65000:4000
+ip_dhcp_relay:
+  information_option: true
+ip_icmp_redirect: false
+ip_igmp_snooping:
+  globally_enabled: true
+ip_name_servers:
+- ip_address: 8.8.8.8
+  vrf: INBAND_MGMT
+- ip_address: 8.8.4.4
+  vrf: INBAND_MGMT
+- ip_address: 1.1.1.1
+  vrf: INBAND_MGMT
+ip_routing: true
+ip_virtual_router_mac_address: 00:c1:00:00:00:11
+ipv6_static_routes:
+- vrf: INTERNET
+  prefix: 100::1/128
+  interface: null0
+  distance: 250
+  name: PROVIDER_SPACE_PINNED
+load_interval:
+  default: 5
+local_users:
+- name: admin
+  privilege: 15
+  role: network-admin
+  sha512_password: $6$n5UzLR7bucITZ.fE$BoS3AU71MBIDlSsWb1NpH0P62l9AyanxImmA.9OKesBuClBXXae3oMf0fm1HA.3rxwzvbkbVl.QarZAHgm7V81
+logging:
+  console: disabled
+  buffered:
+    size: 64000
+    level: debugging
+  synchronous:
+    level: debugging
+  format:
+    timestamp: high-resolution
+loopback_interfaces:
+- name: Loopback0
+  description: ROUTER_ID
+  shutdown: false
+  ip_address: 172.16.0.1/32
+  isis_enable: CORE
+  isis_passive: true
+  node_segment:
+    ipv4_index: 1
+- name: Loopback4
+  description: 'LOOPACK: CG_NAT Loopback'
+  shutdown: false
+  vrf: CG_NAT
+  ip_address: 172.16.4.1/32
+  ipv6_address: 2001:db8:8000:4::1/128
+  hardware_forwarding_id: true
+- name: Loopback3
+  description: 'LOOPACK: DHCP Relay Loopback'
+  shutdown: false
+  vrf: DHCP
+  ip_address: 172.16.3.1/32
+  ipv6_address: 2001:db8:8000:3::1/128
+  hardware_forwarding_id: true
+- name: Loopback200
+  description: 'LOOPACK: Inband Management Loopback'
+  shutdown: false
+  vrf: INBAND_MGMT
+  ip_address: 172.16.200.1/32
+  hardware_forwarding_id: true
+- name: Loopback2
+  description: 'LOOPACK: Internet Loopback'
+  shutdown: false
+  vrf: INTERNET
+  ip_address: 198.51.3.1/32
+  ipv6_address: 2001:db8:8000:2::1/128
+  hardware_forwarding_id: true
+- name: Loopback201
+  description: 'LOOPACK: PON Management Loopback'
+  shutdown: false
+  vrf: PON_MGMT
+  ip_address: 172.16.201.1/32
+  ipv6_address: ::ac10:c900/128
+  hardware_forwarding_id: true
+- name: Loopback5
+  description: 'LOOPACK: Voice VRF Loopback'
+  shutdown: false
+  vrf: VOICE
+  ip_address: 172.16.5.1/32
+  ipv6_address: 2001:db8:8000:5::1/128
+  hardware_forwarding_id: true
+management_api_http:
+  enable_https: true
+  enable_vrfs:
+  - name: OOB
+management_console:
+  idle_timeout: 60
+management_interfaces:
+- name: ' Management0'
+  description: OOB_MANAGEMENT
+  shutdown: false
+  vrf: OOB
+  ip_address: 192.168.128.1/24
+  type: oob
+  gateway: 192.168.128.254
+management_ssh:
+  idle_timeout: 15
+  enable: false
+  vrfs:
+  - name: default
+    enable: true
+  - name: INBAND_MGMT
+    enable: true
+  - name: OOB
+    enable: true
+management_tech_support:
+  policy_show_tech_support:
+    exclude_commands:
+    - command: show platform fap ipv6 route
+    - command: show ipv6 bgp vrf all
+    - command: show ipv6 route vrf all detail
+    - command: show kernel ipv6 route vrf all
+metadata:
+  is_deployed: true
+  platform: 7280CR3K-36A
+  fabric_name: mpls
+mpls:
+  ip: true
+ntp:
+  servers:
+  - name: 192.5.41.209
+    preferred: true
+    vrf: INBAND_MGMT
+  - name: 192.5.41.40
+    vrf: INBAND_MGMT
+  - name: 192.5.41.41
+    vrf: INBAND_MGMT
+  - name: 18.26.4.105
+    vrf: INBAND_MGMT
+  - name: 209.51.161.238
+    vrf: INBAND_MGMT
+patch_panel:
+  patches:
+  - name: PW_NO_SUBINT_NO_MULTI
+    enabled: true
+    connectors:
+    - id: '1'
+      type: interface
+      endpoint: Ethernet7/1
+    - id: '2'
+      type: pseudowire
+      endpoint: bgp vpws VPWS_EXAMPLES pseudowire PW_NO_SUBINT_NO_MULTI
+  - name: PW_NO_SUBINT_WITH_MUTLI
+    enabled: true
+    connectors:
+    - id: '1'
+      type: interface
+      endpoint: Port-Channel81
+    - id: '2'
+      type: pseudowire
+      endpoint: bgp vpws VPWS_EXAMPLES pseudowire PW_NO_SUBINT_WITH_MUTLI
+  - name: PW_SUBINT_WITH_MUTLI_1
+    enabled: true
+    connectors:
+    - id: '1'
+      type: interface
+      endpoint: Port-Channel101.1
+    - id: '2'
+      type: pseudowire
+      endpoint: bgp vpws VPWS_EXAMPLES pseudowire PW_SUBINT_WITH_MUTLI_1
+  - name: PW_SUBINT_WITHOUT_MULTI_1
+    enabled: true
+    connectors:
+    - id: '1'
+      type: interface
+      endpoint: Ethernet9/1.1
+    - id: '2'
+      type: pseudowire
+      endpoint: bgp vpws VPWS_EXAMPLES pseudowire PW_SUBINT_WITHOUT_MULTI_1
+port_channel_interfaces:
+- name: Port-Channel351
+  description: P2P_CENTRAL-02_Port-Channel351
+  shutdown: false
+  mtu: 9214
+  mpls:
+    ip: true
+  isis_enable: CORE
+  isis_metric: 1000
+  isis_network_point_to_point: true
+  isis_circuit_type: level-2
+  isis_hello_padding: true
+  isis_authentication:
+    both:
+      key_type: '7'
+      key: ViLQY9CHEz5O37SKjYq6ow==
+      mode: md5
+  ip_address: 172.16.128.2/31
+  peer: CENTRAL-02
+  peer_interface: Port-Channel351
+  peer_type: pe_full
+  switchport:
+    enabled: false
+- name: Port-Channel311
+  description: P2P_TRANSIT-EDGE-01_Port-Channel311
+  shutdown: false
+  mtu: 9214
+  mpls:
+    ip: true
+  isis_enable: CORE
+  isis_metric: 1000
+  isis_network_point_to_point: true
+  isis_circuit_type: level-2
+  isis_hello_padding: true
+  isis_authentication:
+    both:
+      key_type: '7'
+      key: ViLQY9CHEz5O37SKjYq6ow==
+      mode: md5
+  ip_address: 172.16.128.9/31
+  peer: TRANSIT-EDGE-01
+  peer_interface: Port-Channel311
+  peer_type: pe_rr
+  switchport:
+    enabled: false
+- name: Port-Channel241
+  description: P2P_CENTRAL-AWE-01_Port-Channel7
+  shutdown: false
+  mtu: 9214
+  mpls:
+    ip: true
+  isis_enable: CORE
+  isis_metric: 16777214
+  isis_network_point_to_point: true
+  isis_circuit_type: level-2
+  isis_hello_padding: true
+  isis_authentication:
+    both:
+      key_type: '7'
+      key: ViLQY9CHEz5O37SKjYq6ow==
+      mode: md5
+  ip_address: 172.16.128.12/31
+  peer: CENTRAL-AWE-01
+  peer_interface: Port-Channel7
+  peer_type: awe_rr
+  switchport:
+    enabled: false
+- name: Port-Channel231
+  description: P2P_FIZZBUZZ-02_Port-Channel451
+  shutdown: false
+  mtu: 9214
+  mpls:
+    ip: true
+  isis_enable: CORE
+  isis_metric: 100000
+  isis_network_point_to_point: true
+  isis_circuit_type: level-2
+  isis_hello_padding: true
+  isis_authentication:
+    both:
+      key_type: '7'
+      key: ViLQY9CHEz5O37SKjYq6ow==
+      mode: md5
+  ip_address: 172.16.128.17/31
+  peer: FIZZBUZZ-02
+  peer_interface: Port-Channel451
+  peer_type: pe_partial
+  switchport:
+    enabled: false
+- name: Port-Channel81
+  shutdown: false
+  evpn_ethernet_segment:
+    identifier: 0000:0000:8888:0300:0001
+    route_target: 88:88:03:00:00:01
+  lacp_id: 8888.0300.0001
+  peer_type: point_to_point_service
+  switchport:
+    enabled: false
+- name: Port-Channel101.1
+  description: 'VPWS: Unmatched Subinterface'
+  shutdown: false
+  encapsulation_vlan:
+    client:
+      encapsulation: unmatched
+      vlan: 1
+    network:
+      encapsulation: client
+  peer_type: point_to_point_service
+- name: Port-Channel101
+  shutdown: false
+  evpn_ethernet_segment:
+    identifier: 0000:0000:8888:0100:0001
+    route_target: 88:88:01:00:00:01
+  lacp_id: 8888.0100.0001
+  peer_type: system
+  switchport:
+    enabled: false
+- name: Port-Channel11
+  description: 'PON: PON-SHELF-01: ALL-ACTIVE'
+  shutdown: false
+  lacp_id: 3838.a600.0001
+  switchport:
+    enabled: false
+- name: Port-Channel11.1001
+  description: 'PON: PON-SHELF-01: Static Customers'
+  encapsulation_vlan:
+    client:
+      encapsulation: dot1q
+      vlan: 1001
+    network: null
+  vlan_id: 1001
+  evpn_ethernet_segment:
+    identifier: 0000:0000:9999:0001:1001
+    route_target: 99:99:00:01:10:01
+- name: Port-Channel11.1002
+  description: 'PON: PON-SHELF-01: CGN Customers'
+  encapsulation_vlan:
+    client:
+      encapsulation: dot1q
+      vlan: 1002
+    network: null
+  vlan_id: 1002
+  evpn_ethernet_segment:
+    identifier: 0000:0000:9999:0001:1002
+    route_target: 99:99:00:01:10:02
+- name: Port-Channel11.1003
+  description: 'PON: PON-SHELF-01: Voice'
+  encapsulation_vlan:
+    client:
+      encapsulation: dot1q
+      vlan: 1003
+    network: null
+  vlan_id: 1003
+  evpn_ethernet_segment:
+    identifier: 0000:0000:9999:0001:1003
+    route_target: 99:99:00:01:10:03
+- name: Port-Channel11.1004
+  description: 'PON: PON-SHELF-01: Management'
+  encapsulation_vlan:
+    client:
+      encapsulation: dot1q
+      vlan: 1004
+    network: null
+  vlan_id: 1004
+  evpn_ethernet_segment:
+    identifier: 0000:0000:9999:0001:1004
+    route_target: 99:99:00:01:10:04
+- name: Port-Channel151
+  description: 'EPLAN: Parent Interface'
+  shutdown: false
+  lacp_id: 3838.a600.0001
+  switchport:
+    enabled: false
+- name: Port-Channel151.2000
+  description: 'EPLAN: Unmatched Subinterface'
+  encapsulation_vlan:
+    client:
+      encapsulation: unmatched
+      vlan: 2000
+    network:
+      encapsulation: client
+  vlan_id: 2000
+  evpn_ethernet_segment:
+    identifier: 0000:0000:7777:2000:0001
+    route_target: 77:77:20:00:00:01
+router_bfd:
+  multihop:
+    interval: 300
+    min_rx: 300
+    multiplier: 3
+router_bgp:
+  as: '65000'
+  router_id: 172.16.0.1
+  maximum_paths:
+    paths: 4
+    ecmp: 4
+  updates:
+    wait_install: true
+  bgp:
+    default:
+      ipv4_unicast: false
+  peer_groups:
+  - name: MPLS-OVERLAY-PEERS
+    type: mpls
+    remote_as: '65000'
+    update_source: Loopback0
+    bfd: false
+    send_community: all
+    maximum_routes: 0
+  - name: CG_NAT_APPLIANCE_CG_NAT_VRF
+    remote_as: '65100'
+    local_as: '65000'
+    default_originate:
+      enabled: true
+      always: true
+    route_map_in: DEFAULT_ONLY
+  - name: PSEUDO_CONFED
+    remote_as: '65002'
+    local_as: '65001'
+  - name: MPLS-OVERLAY-PEERS-PARTIAL
+    type: mpls
+    remote_as: '65000'
+    update_source: Loopback0
+    route_reflector_client: false
+    bfd: false
+    send_community: all
+    maximum_routes: 0
+  neighbors:
+  - ip_address: 172.16.0.3
+    peer_group: MPLS-OVERLAY-PEERS
+    peer: CENTRAL-AWE-01
+    description: CENTRAL-AWE-01_Loopback0
+  - ip_address: 172.16.0.6
+    peer_group: MPLS-OVERLAY-PEERS
+    peer: TRANSIT-EDGE-01
+    description: TRANSIT-EDGE-01_Loopback0
+  - ip_address: 172.16.0.7
+    peer_group: MPLS-OVERLAY-PEERS
+    peer: TRANSIT-EDGE-02
+    description: TRANSIT-EDGE-02_Loopback0
+  vlans:
+  - id: 1002
+    tenant: CG-NAT Customer Data Services
+    rd: null
+    route_targets:
+      both:
+      - 65000:41002
+    redistribute_routes:
+    - learned
+  - id: 2000
+    tenant: Example MACVRF Customer
+    rd: null
+    route_targets:
+      both:
+      - 65000:1002000
+    redistribute_routes:
+    - learned
+  - id: 1001
+    tenant: INTERNET
+    rd: null
+    route_targets:
+      both:
+      - 65000:21001
+    redistribute_routes:
+    - learned
+  - id: 1004
+    tenant: PON_MGMT
+    rd: null
+    route_targets:
+      both:
+      - 65000:2011004
+    redistribute_routes:
+    - learned
+  - id: 1003
+    tenant: VOICE
+    rd: null
+    route_targets:
+      both:
+      - 65000:51003
+    redistribute_routes:
+    - learned
+  vpws:
+  - name: VPWS_EXAMPLES
+    rd: 172.16.0.1:10000
+    route_targets:
+      import_export: 65000:10000
+    pseudowires:
+    - name: PW_NO_SUBINT_NO_MULTI
+      id_local: 400
+      id_remote: 400
+    - name: PW_NO_SUBINT_WITH_MUTLI
+      id_local: 300
+      id_remote: 300
+    - name: PW_SUBINT_WITH_MUTLI_1
+      id_local: 101
+      id_remote: 101
+    - name: PW_SUBINT_WITHOUT_MULTI_1
+      id_local: 201
+      id_remote: 201
+  address_family_evpn:
+    neighbor_default:
+      encapsulation: mpls
+      next_hop_self_source_interface: Loopback0
+    peer_groups:
+    - name: MPLS-OVERLAY-PEERS
+      activate: true
+      rcf_in: IMPORT_ALL()
+      rcf_out: EXPORT_MPLS_OVERLAY_PEERS_FULL()
+    - name: MPLS-OVERLAY-PEERS-PARTIAL
+      activate: true
+      rcf_in: IMPORT_ALL()
+      rcf_out: EXPORT_MPLS_OVERLAY_PEERS_PARTIAL()
+  address_family_rtc:
+    peer_groups:
+    - name: MPLS-OVERLAY-PEERS
+      activate: true
+    - name: MPLS-OVERLAY-PEERS-PARTIAL
+      activate: true
+      default_route_target:
+        only: true
+  address_family_ipv4:
+    peer_groups:
+    - name: MPLS-OVERLAY-PEERS
+      activate: false
+  vrfs:
+  - name: CG_NAT
+    rd: null
+    route_targets:
+      import:
+      - address_family: evpn
+        route_targets:
+        - '65000:4'
+        - '65000:2'
+        - rcf FILTER_CG_NAT_IMPORTS()
+      export:
+      - address_family: evpn
+        route_targets:
+        - '65000:4'
+    updates:
+      wait_install: true
+    neighbors:
+    - ip_address: 198.51.100.14
+      peer_group: CG_NAT_APPLIANCE_CG_NAT_VRF
+      description: CG-NAT-01 Port 1
+    - ip_address: 198.51.100.16
+      peer_group: CG_NAT_APPLIANCE_CG_NAT_VRF
+      description: CG-NAT-02 Port 1
+    redistribute:
+      connected:
+        enabled: true
+      static:
+        enabled: true
+    address_family_ipv4:
+      neighbors:
+      - ip_address: 198.51.100.14
+        activate: true
+      - ip_address: 198.51.100.16
+        activate: true
+  - name: DHCP
+    rd: null
+    route_targets:
+      import:
+      - address_family: evpn
+        route_targets:
+        - '65000:3'
+      export:
+      - address_family: evpn
+        route_targets:
+        - '65000:3'
+    redistribute:
+      connected:
+        enabled: true
+      static:
+        enabled: true
+  - name: INBAND_MGMT
+    rd: null
+    route_targets:
+      import:
+      - address_family: evpn
+        route_targets:
+        - 65000:200
+      export:
+      - address_family: evpn
+        route_targets:
+        - 65000:200
+    redistribute:
+      connected:
+        enabled: true
+      static:
+        enabled: true
+  - name: INTERNET
+    rd: null
+    route_targets:
+      import:
+      - address_family: evpn
+        route_targets:
+        - '65000:2'
+        - '65000:4'
+        - rcf FILTER_INTERNET_IMPORTS()
+      export:
+      - address_family: evpn
+        route_targets:
+        - '65000:2'
+    updates:
+      wait_install: true
+    neighbors:
+    - ip_address: 172.31.255.0
+      peer_group: PSEUDO_CONFED
+      description: LEGACY-CORE-01
+      shutdown: false
+    redistribute:
+      connected:
+        enabled: true
+        rcf: REDISTRIBUTE_INTERNET()
+      static:
+        enabled: true
+        rcf: REDISTRIBUTE_INTERNET()
+    address_family_ipv4:
+      neighbors:
+      - ip_address: 172.31.255.0
+        activate: true
+    eos_cli: local-as 12345
+  - name: PON_MGMT
+    rd: null
+    route_targets:
+      import:
+      - address_family: evpn
+        route_targets:
+        - 65000:201
+      export:
+      - address_family: evpn
+        route_targets:
+        - 65000:201
+    redistribute:
+      connected:
+        enabled: true
+      static:
+        enabled: true
+  - name: VOICE
+    rd: null
+    route_targets:
+      import:
+      - address_family: evpn
+        route_targets:
+        - '65000:5'
+      export:
+      - address_family: evpn
+        route_targets:
+        - '65000:5'
+    redistribute:
+      connected:
+        enabled: true
+      static:
+        enabled: true
+router_general:
+  nexthop_fast_failover: true
+  control_functions:
+    code_units:
+    - name: MPLS_EVPN
+      content: "function IMPORT_ALL() {\n    return true;\n}\n\nfunction EXPORT_MPLS_OVERLAY_PEERS_FULL() {\n    return true;\n}\n\nfunction
+        EXPORT_MPLS_OVERLAY_PEERS_PARTIAL() {\n    # Internet VRF Specific Behaviors\n    if (ext_community has_any {ROUTE-TARGET-AS:65000:2})
+        {\n        # Allow default routes.\n        # Note that the `evpn.ip_prefix_route.prefix` is used since this is a policy on
+        \n        # the Underlay peering, not a policy configured within a VRF.\n        if (evpn.ip_prefix_route.prefix is 0.0.0.0/0
+        or evpn.ip_prefix_route.prefix is ::/0) {\n            return true;\n        }\n        # Allow a limited subnet of provider
+        routes\n        else if \n            (community match community_list PROVIDER) or \n            (community match community_list
+        CACHES) or \n            (community match community_list PEERINGS) or \n            (community match community_list CUSTOMERS)
+        {\n            return true;\n        }\n        # Allow all other EVPN Route Types\n        else if (evpn.route_type is_not
+        EVPN_IP_PREFIX) {\n            return true;\n        }\n        # Drop all other internet routes (IP Prefix Routes)\n        else
+        {\n            return false;\n        }\n    }\n    #Allow all other VRF routes.\n    else {\n        return true;\n    }\n}"
+    - name: CG_NAT_FILTERS
+      content: "function FILTER_CG_NAT_IMPORTS() {\n    # Allow all CG_NAT VRF Routes to be imported from other PE routers\n    if (ext_community
+        has_any {ROUTE-TARGET-AS:65000:4}) {\n        return true;\n    }\n    # Allow an IPv6 default route into the CG_NAT VRF, drop
+        the rest.\n    if (prefix is ::/0) {\n        return true;\n    }\n    # Drop the rest\n    return false;\n}\nEOF"
+    - name: INTERNET_FILTERS
+      content: "function FILTER_INTERNET_IMPORTS() {\n    # Allow all Internet Routes to be imported from other PE routers\n    if (ext_community
+        has_any {ROUTE-TARGET-AS:65000:2}) {\n        return true;\n    }\n    # Allow all CG_NAT VRF IPv6 Prefixes to be imported.\n
+        \   if (afi is IPv6 and ext_community has_any {ROUTE-TARGET-AS:65000:4}) {\n        return true;\n    }\n    # Drop everything
+        else\n    return false;\n}\nfunction REDISTRIBUTE_INTERNET() {\n    if (source_protocol is CONNECTED or source_protocol is STATIC)
+        {\n        community add community_list PROVIDER;\n    }\n    return true;\n}\nEOF"
+router_isis:
+  instance: CORE
+  net: 49.0001.1720.1600.0001.00
+  router_id: 172.16.0.1
+  is_type: level-2
+  log_adjacency_changes: true
+  timers:
+    local_convergence:
+      protected_prefixes: true
+      delay: 10000
+  advertise:
+    passive_only: false
+  address_family_ipv4:
+    enabled: true
+    maximum_paths: 4
+    bfd_all_interfaces: true
+    fast_reroute_ti_lfa:
+      mode: node-protection
+  segment_routing_mpls:
+    enabled: true
+    router_id: 172.16.0.1
+service_routing_protocols_model: multi-agent
+sflow:
+  sample: 16384
+  destinations:
+  - destination: 127.0.0.1
+  source_interface: Loopback0
+spanning_tree:
+  mode: none
+static_routes:
+- vrf: OOB
+  prefix: 0.0.0.0/0
+  next_hop: 192.168.128.254
+- vrf: INTERNET
+  prefix: 192.0.2.1/32
+  interface: null0
+  distance: 1
+  name: BLACKHOLE
+switchport_default:
+  mode: routed
+transceiver_qsfp_default_mode_4x10: false
+vlan_interfaces:
+- name: Vlan1002
+  description: PON-SHELF-01_CGN
+  shutdown: false
+  vrf: CG_NAT
+  ip_address_virtual: 100.64.0.1/22
+  ip_helpers:
+  - ip_helper: 192.168.100.10
+    source_interface: Loopback3
+    vrf: DHCP
+  ipv6_enable: true
+  ipv6_address_virtuals:
+  - 2001:db8:8002:0001::1/64
+  no_autostate: false
+  tenant: CG-NAT Customer Data Services
+  eos_cli: 'ipv6 dhcp relay destination 2001:db8:8000:3::100 vrf DHCP local-interface Loopback3
+
+    ipv6 dhcp relay install routes prefix-delegation'
+- name: Vlan1001
+  description: 'PON: PON-SHELF-01 Static IPs'
+  shutdown: false
+  vrf: INTERNET
+  ip_address_virtual: 198.51.101.1/24
+  ipv6_enable: true
+  ipv6_address_virtuals:
+  - 2001:db8:8001:0001::1/64
+  no_autostate: false
+  tenant: INTERNET
+- name: Vlan1004
+  description: 'PON: PON-SHELF-01 Management'
+  shutdown: false
+  vrf: PON_MGMT
+  ip_address_virtual: 10.0.1.1/24
+  no_autostate: false
+  tenant: PON_MGMT
+- name: Vlan1003
+  description: 'PON: PON-SHELF-01 Voice'
+  shutdown: false
+  vrf: VOICE
+  ip_address_virtual: 192.168.1.1/24
+  ip_helpers:
+  - ip_helper: 192.168.100.10
+    source_interface: Loopback3
+    vrf: DHCP
+  no_autostate: false
+  tenant: VOICE
+vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 3500
+    ending: 3999
+vlans:
+- id: 1002
+  name: PON-SHELF-01_CGN
+  tenant: CG-NAT Customer Data Services
+- id: 2000
+  name: EXAMPLE_MACVRF_CUSTOMER
+  tenant: Example MACVRF Customer
+- id: 1001
+  name: PON-SHELF-01_STATIC
+  tenant: INTERNET
+- id: 1004
+  name: PON-SHELF-01_Management
+  tenant: PON_MGMT
+- id: 1003
+  name: PON-SHELF-01_Voice
+  tenant: VOICE
+vrfs:
+- name: OOB
+  ip_routing: false
+- name: CG_NAT
+  description: CG_NAT
+  ip_routing: true
+  ipv6_routing: true
+  tenant: CG-NAT Customer Data Services
+- name: DHCP
+  description: DHCP Relay VRF
+  ip_routing: true
+  ipv6_routing: true
+  tenant: DHCP Relay
+- name: INBAND_MGMT
+  description: Inband Management VRF
+  ip_routing: true
+  tenant: Inband Management
+- name: INTERNET
+  description: INTERNET VRF
+  ip_routing: true
+  ipv6_routing: true
+  tenant: INTERNET
+- name: PON_MGMT
+  description: PON Management VRF
+  ip_routing: true
+  ipv6_routing: true
+  tenant: PON_MGMT
+- name: VOICE
+  description: VOICE Relay VRF
+  ip_routing: true
+  ipv6_routing: true
+  tenant: VOICE
+bgp_update_wait_install: false
+management_eapi:
+  enable_https: true
+prefix_lists:
+- name: PROVIDER_SPACE_V4
+  sequence_numbers:
+  - sequence: 10
+    action: permit 1.1.0.0/16 le 24
+  - sequence: 20
+    action: permit 1.2.0.0/18 le 24
+ipv6_prefix_lists:
+- name: PROVIDER_SPACE_V6
+  sequence_numbers:
+  - sequence: 10
+    action: permit 2607:1000::/32 le 48
+  - sequence: 20
+    action: permit 2607:2000::/32 le 48

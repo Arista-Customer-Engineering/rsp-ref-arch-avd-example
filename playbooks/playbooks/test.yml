@@ -1,0 +1,10 @@
+- name: Run Script
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Provision GNS3 Server
+      script: gns3_api.py
+      args:
+        executable: python
+        chdir: "{{ playbook_dir }}"

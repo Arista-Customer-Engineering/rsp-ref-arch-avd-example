@@ -1,0 +1,206 @@
+# all.yml - Applies to ALL elements in the inventory - eos_cli_config_gen
+#
+##############################################################################
+# Minimum Information required for Day0 Configurations
+#  - Does not incclude AAA, SNMP, Syslog
+##############################################################################
+# Change this to Management1 for real hardware, 0 for cEOS
+management_interface: "Management0"
+
+# Underlay Loopback
+quick_lo0_vrf_default_underlay: "172.16.0.0/24"
+
+# Management Loopbacks
+quick_lo200_vrf_inband_mgmt: "172.16.200.0/24"
+quick_lo201_vrf_pon_mgmt: "172.16.201.0/24"
+
+# 2 - Internet VRF Loopbacks
+quick_lo2_vrf_internet: "198.51.3.0/24"
+quick_lo2_vrf_internet_v6: "2001:db8:8000:2::/64"
+
+# 3 - DHCP VRF Loopbacks
+quick_lo3_vrf_dhcp: "172.16.3.0/24"
+quick_lo3_vrf_dhcp_v6: "2001:db8:8000:3::/64"
+
+# 4 - CG-NAT VRF Loopbacks
+quick_lo4_vrf_cg_nat: "172.16.4.0/24"
+quick_lo4_vrf_cg_nat_v6: "2001:db8:8000:4::/64"
+
+# 5 - VOICE VRF Loopbacks
+quick_lo5_vrf_voice: "172.16.5.0/24"
+quick_lo5_vrf_voice_v6: "2001:db8:8000:5::/64"
+
+# Point to Points
+quick_underlay_point_to_points: "172.16.128.0/22"
+
+####################################################################
+# Customer INTERNET BGP Edge Settings 
+####################################################################
+quick_customer_local_as_number: 12345
+# The routers that should have the provider subnets pinned
+quick_pinning_routers:
+  - TRANSIT-EDGE-01
+  - TRANSIT-EDGE-02
+# Builds static routes & prefix-list `PROVIDER_SPACE_V4` with `#.#.#.#/# le 24` entries.
+quick_provider_prefixes_v4:
+  - 1.1.0.0/16
+  - 1.2.0.0/18
+# Builds static routes & prefix-list `PROVIDER_SPACE_V6` with `#::#/# le 48` entries.
+quick_provider_prefixes_v6:
+  - 2607:1000::/32
+  - 2607:2000::/32
+
+##########################################################################################
+# NOTE: You may need to flip INBAND_MGMT to OOB if they are using OOB primarily
+##########################################################################################
+custom_structured_configuration_prefix: ["custom_structured_config_"]
+
+custom_structured_config_local_users:
+  - name: "admin"
+    privilege: 15
+    role: "network-admin"
+    # password "admin"
+    sha512_password: "$6$n5UzLR7bucITZ.fE$BoS3AU71MBIDlSsWb1NpH0P62l9AyanxImmA.9OKesBuClBXXae3oMf0fm1HA.3rxwzvbkbVl.QarZAHgm7V81"
+
+custom_structured_config_aaa_authentication:
+  login:
+    console: "local"
+
+custom_structured_config_aaa_authorization:
+  exec:
+    default: "local"
+
+custom_structured_config_management_console:
+  idle_timeout: 60
+
+# Network Time Protocol
+#  - DNS is _NOT_ used here so that we can add COPP policies to NTP
+#  - NTP can only be enabled in a single VRF
+custom_structured_config_ntp:
+  servers:
+  - name: 192.5.41.209   # ntp2.usno.navy.mil
+    vrf: "INBAND_MGMT"
+    preferred: true
+  - name: 192.5.41.40   # tick.usno.navy.mil
+    vrf: "INBAND_MGMT"
+  - name: 192.5.41.41   # tock.usno.navy.mil
+    vrf: "INBAND_MGMT"
+  - name: 18.26.4.105   # bonehed.lcs.mit.edu
+    vrf: "INBAND_MGMT"
+  - name: 209.51.161.238   # clock.nyc.he.net
+    vrf: "INBAND_MGMT"
+
+# DNS Resolution
+custom_structured_config_ip_name_servers:
+- ip_address: "8.8.8.8"
+  vrf: "INBAND_MGMT"
+- ip_address: "8.8.4.4"
+  vrf: "INBAND_MGMT"
+- ip_address: "1.1.1.1"
+  vrf: "INBAND_MGMT"
+
+##############################################################################
+# Node Defaults
+##############################################################################
+# Templates
+custom_templates:
+  # - "tcam.j2" # TCAM Policy - only thing that crashes on ceos
+  - "cpu_traffic_policy.j2" # CPU Traffic Policy
+  - "counters.j2" # Hardware Counters
+
+# SSH Settings
+custom_structured_config_management_ssh:
+  idle_timeout: 15
+  enable: false
+  vrfs:
+  - name: "default"
+    enable: true
+  - name: "INBAND_MGMT"
+    enable: true
+  - name: "OOB"
+    enable: true
+
+custom_structured_config_transceiver_qsfp_default_mode_4x10: false
+
+custom_structured_config_bgp_update_wait_install: false
+platform_settings:
+  - platforms: ["VEOS", "VEOS-LAB", "vEOS", "vEOS-lab"]
+    reload_delay:
+      mlag: 300
+      non_mlag: 330
+    default_interface_mtu: 8000
+    feature_support:
+      queue_monitor_length_notify: false
+      interface_storm_control: false
+      per_interface_mtu: false
+
+custom_structured_config_management_eapi:
+  enable_https: true
+
+custom_structured_config_event_monitor:
+  enabled: true
+
+# Error Disable Recovery
+custom_structured_config_errdisable:
+  recovery:
+    interval: 30
+
+# Load Interval is the interface counter rate update cadence
+custom_structured_config_load_interval:
+  default: 5
+
+# Applies to all interfaces by default
+custom_structured_config_switchport_default:
+  mode: routed
+
+custom_structured_config_interface_defaults:
+  ethernet:
+    shutdown: true
+  mtu: 9100
+
+custom_structured_config_vlan_internal_order:
+  allocation: ascending
+  range:
+    beginning: 3500
+    ending: 3999
+
+# SFlow
+custom_structured_config_sflow:
+  sample: 16384
+  destinations:
+    - destination: 127.0.0.1
+  source_interface: Loopback0
+
+# RFC Compliant Logging
+custom_structured_config_logging:
+  console: disabled
+  buffered:
+    size: 64000
+    level: debugging
+  synchronous:
+    level: debugging
+  format:
+    timestamp: high-resolution
+
+custom_structured_config_management_tech_support:
+  policy_show_tech_support:
+    exclude_commands:
+      - command: "show platform fap ipv6 route"
+      - command: "show ipv6 bgp vrf all"
+      - command: "show ipv6 route vrf all detail"
+      - command: "show kernel ipv6 route vrf all"
+
+# Routing
+custom_structured_config_ip_routing: true
+custom_structured_config_service_routing_protocols_model: multi-agent
+custom_structured_config_ip_icmp_redirect: false
+custom_structured_config_spanning_tree:
+  mode: none
+
+custom_structured_config_router_general:
+  nexthop_fast_failover: true
+
+# Required to forward DHCP Relay packets
+custom_structured_config_ip_dhcp_relay:
+  information_option: true
+

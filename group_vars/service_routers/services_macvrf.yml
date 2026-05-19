@@ -1,0 +1,70 @@
+#
+#  This is an example MACVRF service (EPLAN) with three different styles of endpoint.
+#
+services_macvrf:
+  - name: "Example MACVRF Customer"
+    mac_vrf_id_base: 1000000
+    l2vlans:
+      - id: 2000
+        name: "EXAMPLE_MACVRF_CUSTOMER"
+        bgp:
+          structured_config:
+            rd:  # Nullify AVD RD generation, utilize Auto-RD instead
+
+# All of these endpoints go to the same MACVRF service
+endpoints_macvrf:
+  # MACVRF Termination with subinterface - Multihomed
+  - name: "MAC_VRF_SUBINT_UNMATCHED_WITH_MULTI"
+    adapters:
+      - switches: [ "CENTRAL-01", "CENTRAL-02" ]
+        switch_ports: [ "Ethernet15/1", "Ethernet15/1" ]
+        endpoint_ports: [ "CustRtr Te0/1/1", "CustRtr Te0/2/1" ]
+        port_channel:
+          description: "EPLAN: Parent Interface"
+          mode: active
+          structured_config:
+            lacp_id: "3838.a600.0001"
+          subinterfaces:
+            # Maps to MACVRF VLAN 2000 - defined above in this file
+            - number: 2000
+              vlan_id: 2000
+              short_esi: "7777:2000:0001"
+              structured_config:
+                description: "EPLAN: Unmatched Subinterface"
+                encapsulation_vlan:
+                  client:
+                    encapsulation: "unmatched"
+
+  # MACVRF Termination with subinterface 
+  - name: "MACVRF_SUBINTERFACE_NO_MULTI"
+    adapters:
+      # AVD makes us build the parent and the subinterface for this...
+      - switches: [ "FIZZBUZZ-01"]
+        switch_ports: [ "Ethernet15" ]
+        endpoint_ports: [ "SomeCustomerRouter" ]
+        descriptions: ["MACVRF_SUBINTERFACE_NO_MULTI"]
+        vlans: "2000"
+        structured_config:
+          description: "EPLAN: Unmatched Subinterface"
+          switchport:
+            enabled: false
+      - switches: [ "FIZZBUZZ-01"]
+        switch_ports: [ "Ethernet15.1" ]
+        endpoint_ports: [ "SomeCustomerRouter" ]
+        descriptions: ["MACVRF_SUBINTERFACE_NO_MULTI"]
+        vlans: "2000"
+        structured_config:
+          description: "EPLAN: Unmatched Subinterface"
+          switchport: # Must be blanked from AVD
+          encapsulation_vlan:
+            client:
+              encapsulation: "unmatched"
+
+  # MACVRF Termination with access ports
+  - name: "MACVRF_ACCESS_PORT_NO_MULTI"
+    adapters:
+      - switches: [ "FIZZBUZZ-02"]
+        switch_ports: [ "Ethernet15" ]
+        endpoint_ports: [ "SomeCustomerRouter" ]
+        descriptions: ["MACVRF_ACCESS_PORT_NO_MULTI"]
+        vlans: "2000"

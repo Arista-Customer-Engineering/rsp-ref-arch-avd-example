@@ -1,0 +1,39 @@
+function IMPORT_ALL() {
+    return true;
+}
+
+function EXPORT_MPLS_OVERLAY_PEERS_FULL() {
+    return true;
+}
+
+function EXPORT_MPLS_OVERLAY_PEERS_PARTIAL() {
+    # Internet VRF Specific Behaviors
+    if (ext_community has_any {ROUTE-TARGET-AS:65000:2}) {
+        # Allow default routes.
+        # Note that the `evpn.ip_prefix_route.prefix` is used since this is a policy on 
+        # the Underlay peering, not a policy configured within a VRF.
+        if (evpn.ip_prefix_route.prefix is 0.0.0.0/0 or evpn.ip_prefix_route.prefix is ::/0) {
+            return true;
+        }
+        # Allow a limited subnet of provider routes
+        else if 
+            (community match community_list PROVIDER) or 
+            (community match community_list CACHES) or 
+            (community match community_list PEERINGS) or 
+            (community match community_list CUSTOMERS) {
+            return true;
+        }
+        # Allow all other EVPN Route Types
+        else if (evpn.route_type is_not EVPN_IP_PREFIX) {
+            return true;
+        }
+        # Drop all other internet routes (IP Prefix Routes)
+        else {
+            return false;
+        }
+    }
+    #Allow all other VRF routes.
+    else {
+        return true;
+    }
+}

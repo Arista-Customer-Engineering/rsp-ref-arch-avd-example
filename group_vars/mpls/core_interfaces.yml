@@ -1,0 +1,161 @@
+##############################################################################
+# MPLS Backbone Interfaces - eos_designs
+##############################################################################
+core_interfaces:
+  # IP Pools
+  p2p_links_ip_pools:
+  - name: UNDERLAY_POOL
+    ipv4_pool: "{{ quick_underlay_point_to_points }}"
+  # Link Profles
+  p2p_links_profiles:
+  - name: UNDERLAY
+    ip_pool: UNDERLAY_POOL
+    isis_metric: 1_000
+    isis_hello_padding: true
+    isis_circuit_type: level-2
+    isis_authentication_mode: "md5"
+    isis_authentication_key: "ViLQY9CHEz5O37SKjYq6ow=="
+  - name: DISTRIBUTION
+    ip_pool: UNDERLAY_POOL
+    isis_hello_padding: true
+    isis_metric: 100_000
+    isis_circuit_type: level-2
+    isis_authentication_mode: "md5"
+    isis_authentication_key: "ViLQY9CHEz5O37SKjYq6ow=="
+  - name: RR
+    ip_pool: UNDERLAY_POOL
+    isis_hello_padding: true
+    isis_metric: 16_777_214
+    isis_circuit_type: level-2
+    isis_authentication_mode: "md5"
+    isis_authentication_key: "ViLQY9CHEz5O37SKjYq6ow=="
+  # Link Definitions
+  p2p_links:
+  - id: 1
+    profile: UNDERLAY
+    nodes:
+    - TRANSIT-EDGE-01
+    - TRANSIT-EDGE-02
+    port_channel:
+      mode: active
+      nodes_child_interfaces:
+      - node: TRANSIT-EDGE-01
+        interfaces:
+        - Ethernet35/1
+        - Ethernet33/1
+      - node: TRANSIT-EDGE-02
+        interfaces:
+        - Ethernet35/1
+        - Ethernet33/1
+  - id: 2
+    profile: UNDERLAY
+    nodes:
+    - CENTRAL-01
+    - CENTRAL-02
+    port_channel:
+      mode: active
+      nodes_child_interfaces:
+      - node: CENTRAL-01
+        interfaces:
+        - Ethernet35/1
+      - node: CENTRAL-02
+        interfaces:
+        - Ethernet35/1
+  - id: 3
+    profile: UNDERLAY
+    nodes:
+    - FIZZBUZZ-01
+    - FIZZBUZZ-02
+    port_channel:
+      mode: active
+      nodes_child_interfaces:
+      - node: FIZZBUZZ-01
+        interfaces:
+        - Ethernet46/1
+      - node: FIZZBUZZ-02
+        interfaces:
+        - Ethernet46/1
+  - id: 4
+    profile: DISTRIBUTION
+    nodes:
+    - TRANSIT-EDGE-01
+    - FIZZBUZZ-01
+    port_channel:
+      mode: active
+      nodes_child_interfaces:
+      - node: TRANSIT-EDGE-01
+        interfaces:
+        - Ethernet24/1
+      - node: FIZZBUZZ-01
+        interfaces:
+        - Ethernet45/1
+  - id: 5
+    profile: UNDERLAY
+    nodes:
+    - TRANSIT-EDGE-01
+    - CENTRAL-01
+    port_channel:
+      mode: active
+      nodes_child_interfaces:
+      - node: TRANSIT-EDGE-01
+        interfaces:
+        - Ethernet31/1
+      - node: CENTRAL-01
+        interfaces:
+        - Ethernet31/1
+  - id: 6
+    profile: UNDERLAY
+    nodes:
+    - CENTRAL-02
+    - TRANSIT-EDGE-02
+    port_channel:
+      mode: active
+      nodes_child_interfaces:
+      - node: CENTRAL-02
+        interfaces:
+        - Ethernet31/1
+      - node: TRANSIT-EDGE-02
+        interfaces:
+        - Ethernet31/1
+  - id: 7
+    profile: RR
+    nodes:
+    - CENTRAL-01
+    - CENTRAL-AWE-01
+    port_channel:
+      mode: active
+      nodes_child_interfaces:
+      - node: CENTRAL-01
+        interfaces:
+        - Ethernet24/1
+      - node: CENTRAL-AWE-01
+        interfaces:
+        - Ethernet7
+  - id: 8
+    profile: RR
+    nodes:
+    - CENTRAL-02
+    - CENTRAL-AWE-01
+    port_channel:
+      mode: active
+      nodes_child_interfaces:
+      - node: CENTRAL-02
+        interfaces:
+        - Ethernet24/1
+      - node: CENTRAL-AWE-01
+        interfaces:
+        - Ethernet6
+  - id: 9
+    profile: DISTRIBUTION
+    nodes:
+    - FIZZBUZZ-02
+    - CENTRAL-01
+    port_channel:
+      mode: active
+      nodes_child_interfaces:
+      - node: FIZZBUZZ-02
+        interfaces:
+        - Ethernet45/1
+      - node: CENTRAL-01
+        interfaces:
+        - Ethernet23/1

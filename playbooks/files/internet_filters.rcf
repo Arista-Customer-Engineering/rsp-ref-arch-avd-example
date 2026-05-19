@@ -1,0 +1,19 @@
+function FILTER_INTERNET_IMPORTS() {
+    # Allow all Internet Routes to be imported from other PE routers
+    if (ext_community has_any {ROUTE-TARGET-AS:65000:2}) {
+        return true;
+    }
+    # Allow all CG_NAT VRF IPv6 Prefixes to be imported.
+    if (afi is IPv6 and ext_community has_any {ROUTE-TARGET-AS:65000:4}) {
+        return true;
+    }
+    # Drop everything else
+    return false;
+}
+function REDISTRIBUTE_INTERNET() {
+    if (source_protocol is CONNECTED or source_protocol is STATIC) {
+        community add community_list PROVIDER;
+    }
+    return true;
+}
+EOF

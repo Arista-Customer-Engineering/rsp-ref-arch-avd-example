@@ -1,0 +1,105 @@
+#
+#  This file contains four different styles of psuedowire
+#
+services_vpws:
+  # Pseudowire with subinterfaces, with multihoming
+  - name: "VPWS_EXAMPLES"
+    pseudowire_rt_base: 10_000
+    point_to_point_services:
+      - name: "PW_SUBINT_WITH_MUTLI"
+        type: "vpws-pseudowire"
+        subinterfaces:
+          - number: 1
+            port_channel:
+              structured_config:
+                description: "VPWS: Unmatched Subinterface"
+                encapsulation_vlan:
+                  client:
+                    encapsulation: "unmatched"
+        endpoints:
+          - id: 100
+            nodes: 
+              - "CENTRAL-01"
+              - "CENTRAL-02"
+            interfaces:
+              - "Ethernet10/1"
+              - "Ethernet10/1"
+            port_channel:
+              mode: "active"
+              short_esi: "8888:0100:0001"
+          - id: 100
+            nodes: 
+              - "FIZZBUZZ-01"
+              - "FIZZBUZZ-02"
+            interfaces:
+              - "Ethernet10"
+              - "Ethernet10"
+            port_channel:
+              mode: "active"
+              short_esi: "8888:0100:0002"
+        lldp_disable: true
+
+      # With subinterfaces without multihoming
+      - name: "PW_SUBINT_WITHOUT_MULTI"
+        type: "vpws-pseudowire"
+        subinterfaces:
+          - number: 1
+            structured_config:
+              description: "VPWS: Unmatched Subinterface"
+              encapsulation_vlan:
+                client:
+                  encapsulation: "unmatched"
+        endpoints:
+          - id: 200
+            nodes: 
+              - "CENTRAL-01"
+            interfaces:
+              - "Ethernet9/1"
+          - id: 200
+            nodes: 
+              - "FIZZBUZZ-01"
+            interfaces:
+              - "Ethernet9"
+        lldp_disable: true
+
+      # Pseudowire without subinterfaces, with multihoming
+      - name: "PW_NO_SUBINT_WITH_MUTLI"
+        type: "vpws-pseudowire"
+        endpoints:
+          - id: 300
+            nodes: 
+              - "CENTRAL-01"
+              - "CENTRAL-02"
+            interfaces:
+              - "Ethernet8/1"
+              - "Ethernet8/1"
+            port_channel:
+              mode: "active"
+              short_esi: "8888:0300:0001"
+          - id: 300
+            nodes:
+              - "FIZZBUZZ-01"
+              - "FIZZBUZZ-02"
+            interfaces:
+              - "Ethernet8"
+              - "Ethernet8"
+            port_channel:
+              mode: "active"
+              short_esi: "8888:0300:0002"
+        lldp_disable: true
+
+      # Pseudowire without subinterfaces, no multihoming
+      - name: "PW_NO_SUBINT_NO_MULTI"
+        type: "vpws-pseudowire"
+        endpoints:
+          - id: 400
+            nodes: 
+              - "CENTRAL-01"
+            interfaces:
+              - "Ethernet7/1"
+          - id: 400
+            nodes:
+              - "FIZZBUZZ-02"
+            interfaces:
+              - "Ethernet7"
+        lldp_disable: true

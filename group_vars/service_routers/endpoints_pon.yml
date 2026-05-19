@@ -1,0 +1,76 @@
+#
+#  Endpoints for PON services. Both Sub-Interface and trunk styles are shown.
+#
+endpoints_pon:
+  # Example PON Shelf using subintefaces
+  - name: "PON-SHELF-01"
+    adapters:
+      - switches: [ "CENTRAL-01", "CENTRAL-02" ]
+        switch_ports: [ "Ethernet1/1", "Ethernet1/1" ]
+        endpoint_ports: [ "CARD A", "CARD B" ]
+        port_channel:
+          description: "PON: PON-SHELF-01: ALL-ACTIVE"
+          mode: active
+          structured_config:
+            lacp_id: "3838.a600.0001"
+          subinterfaces:
+            # Maps to SVI 1001 - Internet VRF
+            - number: 1001
+              vlan_id: 1001
+              short_esi: "9999:0001:1001"
+              structured_config:
+                description: "PON: PON-SHELF-01: Static Customers"
+                encapsulation_vlan:
+                  client:
+                    encapsulation: "dot1q"
+                    vlan: 1001
+                  network:
+            # Maps to SVI 1002 - CG-NAT VRF
+            - number: 1002
+              vlan_id: 1002
+              short_esi: "9999:0001:1002"
+              structured_config:
+                description: "PON: PON-SHELF-01: CGN Customers"
+                encapsulation_vlan:
+                  client:
+                    encapsulation: "dot1q"
+                    vlan: 1002
+                  network:
+            # Maps to SVI 1003 - Voice VRF
+            - number: 1003 
+              vlan_id: 1003
+              short_esi: "9999:0001:1003"
+              structured_config:
+                description: "PON: PON-SHELF-01: Voice"
+                encapsulation_vlan:
+                  client:
+                    encapsulation: "dot1q"
+                    vlan: 1003
+                  network:
+            # Maps to SVI 1004 - PON Management VRF
+            - number: 1004
+              vlan_id: 1004
+              short_esi: "9999:0001:1004"
+              structured_config:
+                description: "PON: PON-SHELF-01: Management"
+                encapsulation_vlan:
+                  client:
+                    encapsulation: "dot1q"
+                    vlan: 1004
+                  network:
+
+  # Example PON Shelf using Trunk ports
+  - name: "PON-SHELF-02"
+    adapters:
+      - switches: [ "FIZZBUZZ-01", "FIZZBUZZ-02" ]
+        switch_ports: [ "Ethernet1", "Ethernet1" ]
+        endpoint_ports: [ "CARD A", "CARD B" ]
+        ethernet_segment:
+          short_esi: "9999:0002:0000"
+        port_channel:
+          description: "PON: PON-SHELF-02: ALL-ACTIVE"
+          mode: active
+          structured_config:
+            lacp_id: "3838.a600.0001"
+        # Maps to SVIs 1101 (Statics), 1102 (CG-NAT), 1103 (Voice), 1104 (PON MGMT)
+        vlans: "1101, 1102, 1103, 1104"

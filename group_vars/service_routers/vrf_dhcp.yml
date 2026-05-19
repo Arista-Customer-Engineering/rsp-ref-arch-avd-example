@@ -1,0 +1,37 @@
+########################################################
+# DHCP VRF & Server Connectivity
+########################################################
+services_dhcp_relay:
+  - name: "DHCP Relay"
+    mac_vrf_id_base: 30000
+    vrfs:
+      - name: "DHCP"
+        structured_config:
+          vrfs:
+            - name: "DHCP"
+              ipv6_routing: true
+        description: "DHCP Relay VRF"
+        address_families: ["evpn"]
+        vrf_id: 3
+        redistribute_static: true
+        redistribute_connected: true
+        bgp:
+          router_id: "none"
+          structured_config:
+            rd:  # Nullify AVD RD generation, utilize Auto-RD instead
+        vtep_diagnostic:
+          loopback: 3
+          loopback_description: "LOOPACK: DHCP Relay Loopback"
+          loopback_ip_range: "{{ quick_lo3_vrf_dhcp }}"
+          loopback_ipv6_range: "{{ quick_lo3_vrf_dhcp_v6 }}"
+          hardware_forwarding: true
+        # DHCP Server on an L3 Interface
+        l3_interfaces:
+          - nodes: ["FIZZBUZZ-EDGE-01"]
+            interfaces: ["Ethernet2"]
+            ip_addresses: ["192.168.100.1/24"]
+            descriptions: ["L3INT: DHCP Server"]
+            structured_config:
+              ipv6_enable: true
+              ipv6_address: "2001:db8:8000:2::1/64 "
+              ipv6_nd_ra_disabled: true

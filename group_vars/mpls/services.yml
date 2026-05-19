@@ -1,0 +1,51 @@
+########################################################################################
+# Provider Edge Network Services and Connected Endpoints
+# Max RT Value is 4_294_967_295 with a 2-byte ASN (65000)
+########################################################################################
+network_services_keys:
+  # Pseudowires - All together so we don't have overlapping route-targets with MAC-VRF / IP-VRF
+  - name: services_vpws         # pseudowire_rt_base: 10000
+  # Service Provider "Global" Facing Services - Route-Target Prefix 
+  - name: services_internet     # VRF ID 2 - mac_vrf_id_base: 20000  
+  - name: services_dhcp_relay   # VRF ID 3 - mac_vrf_id_base: 30000 
+  - name: services_cg_nat       # VRF ID 4 - mac_vrf_id_base: 40000
+  - name: services_voice        # VRF ID 5 - mac_vrf_id_base: 50000
+  # Enterprise Services - EVPN MAC-VRFS (EPLAN)
+  - name: services_macvrf       # VRF ID 100 - mac_vrf_id_base: 1000000
+  # Infratructure Management
+  - name: inband_management     # VRF ID 200 - mac_vrf_id_base: 2000000
+  - name: pon_mangement         # VRF ID 201 - mac_vrf_id_base: 2010000
+
+connected_endpoints_keys:
+  - key: endpoints_pon
+    type: endpoints_pon
+  - key: endpoints_macvrf
+    type: endpoints_macvrf
+
+########################################################################################
+# SVI Profiles shared by all Provider Edge Elements
+########################################################################################
+svi_profiles:
+  # All SVIs should use at  least this parent profile. All other SVI profiles should inherit
+  - profile: "AUTO-RD"
+    enabled: true
+    structured_config:
+      no_autostate: false # Useful for lab environments, keep off for customers
+    bgp:
+      structured_config:
+        rd:  # Nullify AVD RD generation, utilize Auto-RD instead
+  - profile: "Voice DHCP"
+    parent_profile: "AUTO-RD"
+    ip_helpers:
+    - ip_helper: "192.168.100.10"
+      source_interface: "Loopback3"
+      source_vrf: "DHCP"
+  - profile: "CGN DHCP"
+    parent_profile: "AUTO-RD"
+    ip_helpers:
+    - ip_helper: "192.168.100.10"
+      source_interface: "Loopback3"
+      source_vrf: "DHCP"
+    raw_eos_cli: |
+      ipv6 dhcp relay destination 2001:db8:8000:3::100 vrf DHCP local-interface Loopback3
+      ipv6 dhcp relay install routes prefix-delegation

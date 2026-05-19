@@ -1,0 +1,36 @@
+{# Only routers that are specified for pins get static routes #}
+{% if inventory_hostname in quick_pinning_routers -%}
+static_routes:
+{%   for v4_prefix in quick_provider_prefixes_v4 -%}
+- vrf: "INTERNET"
+  prefix: {{ v4_prefix }}
+  interface: null0
+  distance: 250
+  name: "PROVIDER_SPACE_V4_PIN"
+{%   endfor -%}
+ipv6_static_routes:
+{%   for v6_prefix in quick_provider_prefixes_v6 -%}
+- vrf: "INTERNET"
+  prefix: {{ v6_prefix }}
+  interface: null0
+  distance: 250
+  name: "PROVIDER_SPACE_V6_PIN"
+{%   endfor -%}
+{% endif -%}
+{# All routers get prefix lists -#}
+prefix_lists:
+  - name: "PROVIDER_SPACE_V4"
+    sequence_numbers:
+{% for v4_prefix in quick_provider_prefixes_v4 -%}
+{%-  set i = loop.index * 10 %}
+      - sequence: {{ i }}
+        action: "permit {{ v4_prefix }} le 24"
+{% endfor -%}
+ipv6_prefix_lists:
+  - name: "PROVIDER_SPACE_V6"
+    sequence_numbers:
+{% for v6_prefix in quick_provider_prefixes_v6 -%}
+{%-  set i = loop.index * 10 %}
+      - sequence: {{ i }}
+        action: "permit {{ v6_prefix }} le 48"
+{% endfor %}

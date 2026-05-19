@@ -1,0 +1,862 @@
+name: sp_lab
+prefix: ''
+mgmt:
+  network: sp_lab
+  bridge: br1
+  ipv4-subnet: 192.168.128.0/24
+  ipv4-gw: 192.168.128.254
+topology:
+  kinds:
+    ceos:
+      image: ceos64-lab-4.34.2f
+      env:
+        CLAB_MGMT_VRF: OOB
+  nodes:
+    TRANSIT-EDGE-01:
+      kind: ceos
+      mgmt-ipv4: 192.168.128.6
+    TRANSIT-EDGE-02:
+      kind: ceos
+      mgmt-ipv4: 192.168.128.7
+    FIZZBUZZ-01:
+      kind: ceos
+      mgmt-ipv4: 192.168.128.4
+    CENTRAL-01:
+      kind: ceos
+      mgmt-ipv4: 192.168.128.1
+    CENTRAL-02:
+      kind: ceos
+      mgmt-ipv4: 192.168.128.2
+    CENTRAL-AWE-01:
+      kind: ceos
+      mgmt-ipv4: 192.168.128.3
+    FIZZBUZZ-02:
+      kind: ceos
+      mgmt-ipv4: 192.168.128.5
+  links:
+  - endpoints:
+    - TRANSIT-EDGE-01:eth35_1
+    - TRANSIT-EDGE-02:eth35_1
+  - endpoints:
+    - TRANSIT-EDGE-01:eth33_1
+    - TRANSIT-EDGE-02:eth33_1
+  - endpoints:
+    - CENTRAL-01:eth35_1
+    - CENTRAL-02:eth35_1
+  - endpoints:
+    - FIZZBUZZ-01:eth46_1
+    - FIZZBUZZ-02:eth46_1
+  - endpoints:
+    - TRANSIT-EDGE-01:eth24_1
+    - FIZZBUZZ-01:eth45_1
+  - endpoints:
+    - TRANSIT-EDGE-01:eth31_1
+    - CENTRAL-01:eth31_1
+  - endpoints:
+    - CENTRAL-02:eth31_1
+    - TRANSIT-EDGE-02:eth31_1
+  - endpoints:
+    - CENTRAL-01:eth24_1
+    - CENTRAL-AWE-01:eth7
+  - endpoints:
+    - CENTRAL-02:eth24_1
+    - CENTRAL-AWE-01:eth6
+  - endpoints:
+    - FIZZBUZZ-02:eth45_1
+    - CENTRAL-01:eth23_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth16_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth5_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth15_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth8_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth2_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth20_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth18_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth3_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth19_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth22_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth1_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth23_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth25_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth10_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth6_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth13_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth14_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth9_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth4_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth11_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth29_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth7_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth17_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth21_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth27_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-01
+      interface: eth12_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth16_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth5_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth15_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth8_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth2_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth20_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth18_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth3_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth24_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth19_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth22_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth1_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth23_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth25_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth10_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth6_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth13_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth14_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth9_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth4_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth11_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth29_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth7_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth17_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth21_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth27_1
+  - type: dummy
+    endpoint:
+      node: TRANSIT-EDGE-02
+      interface: eth12_1
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth1
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth19
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth2
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth10
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth5
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth24
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth32
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth15
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth12
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth9
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth44_1
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth29
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth7
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth36
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth33
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth16
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth17
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth38
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth26
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth37
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth43_1
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth31
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth30
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth40
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth27
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth18
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth41_1
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth6
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth13
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth39
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth28
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth3
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth23
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth22
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth25
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth35
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth4
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth14
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth8
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth20
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth42_1
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth34
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth21
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-01
+      interface: eth11
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth16_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth5_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth15_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth8_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth2_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth20_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth33_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth18_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth3_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth19_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth22_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth1_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth25_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth10_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth6_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth13_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth14_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth9_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth4_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth11_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth29_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth7_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth17_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth21_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth27_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-01
+      interface: eth12_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth16_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth5_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth15_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth8_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth2_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth20_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth33_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth18_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth3_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth19_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth22_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth1_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth23_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth25_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth10_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth6_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth13_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth14_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth9_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth4_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth11_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth29_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth7_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth17_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth21_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth27_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-02
+      interface: eth12_1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-AWE-01
+      interface: eth1
+  - type: dummy
+    endpoint:
+      node: CENTRAL-AWE-01
+      interface: eth3
+  - type: dummy
+    endpoint:
+      node: CENTRAL-AWE-01
+      interface: eth2
+  - type: dummy
+    endpoint:
+      node: CENTRAL-AWE-01
+      interface: eth5
+  - type: dummy
+    endpoint:
+      node: CENTRAL-AWE-01
+      interface: eth4
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth1
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth19
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth2
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth10
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth5
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth24
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth32
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth15
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth12
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth9
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth44_1
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth29
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth7
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth36
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth33
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth16
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth17
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth38
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth26
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth37
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth43_1
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth31
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth30
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth40
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth27
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth18
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth41_1
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth6
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth13
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth39
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth28
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth3
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth23
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth22
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth25
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth35
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth4
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth14
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth8
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth20
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth42_1
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth34
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth21
+  - type: dummy
+    endpoint:
+      node: FIZZBUZZ-02
+      interface: eth11

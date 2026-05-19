@@ -1,0 +1,41 @@
+########################################################
+# VOIP
+########################################################
+services_voice:
+  - name: "VOICE"
+    mac_vrf_id_base: 50000
+    vrfs:
+      - name: "VOICE"
+        structured_config:
+          vrfs:
+            - name: "VOICE"
+              ipv6_routing: true
+        description: "VOICE Relay VRF"
+        address_families: ["evpn"]
+        vrf_id: 5
+        redistribute_static: true
+        redistribute_connected: true
+        bgp:
+          router_id: "none"
+          structured_config:
+            rd:  # Nullify AVD RD generation, utilize Auto-RD instead
+        vtep_diagnostic:
+          loopback: 5
+          loopback_description: "LOOPACK: Voice VRF Loopback"
+          loopback_ip_range: "{{ quick_lo5_vrf_voice }}"
+          loopback_ipv6_range: "{{ quick_lo5_vrf_voice_v6 }}"
+          hardware_forwarding: true
+        # Virtual L3 Interfaces for EVPN All-Active EVPN Anycast Gateways
+        # SVIs are only built on nodes that have connected endpoints with the SVI VLAN
+        svis:
+          - id: 1003
+            name: "PON-SHELF-01_Voice"
+            description: "PON: PON-SHELF-01 Voice"
+            ip_address_virtual: "192.168.1.1/24"
+            profile: "Voice DHCP"
+          - id: 1103
+            name: "PON-SHELF-02_Voice"
+            description: "PON: PON-SHELF-02 Voice"
+            ip_address_virtual: "192.168.2.1/24"
+            profile: "Voice DHCP"
+

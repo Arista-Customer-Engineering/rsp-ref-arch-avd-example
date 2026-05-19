@@ -1,0 +1,13 @@
+function FILTER_CG_NAT_IMPORTS() {
+    # Allow all CG_NAT VRF Routes to be imported from other PE routers
+    if (ext_community has_any {ROUTE-TARGET-AS:65000:4}) {
+        return true;
+    }
+    # Allow an IPv6 default route into the CG_NAT VRF, drop the rest.
+    if (prefix is ::/0) {
+        return true;
+    }
+    # Drop the rest
+    return false;
+}
+EOF

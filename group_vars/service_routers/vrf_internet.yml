@@ -1,0 +1,156 @@
+########################################################
+# Internet Services - eos_designs
+########################################################
+services_internet:
+  - name: "INTERNET" # Tenant Name
+    mac_vrf_id_base: 20000
+    vrfs:
+      - name: "INTERNET" # VRF NAME
+        description: "INTERNET VRF"
+        vrf_id: 2
+        vtep_diagnostic:
+          loopback: 2
+          loopback_description: "LOOPACK: Internet Loopback"
+          loopback_ip_range: "{{quick_lo2_vrf_internet}}"
+          loopback_ipv6_range: "{{quick_lo2_vrf_internet_v6}}"
+          hardware_forwarding: true
+        address_families: ["evpn"]
+        ########## START OF STRUCTURED CONFIG ##########
+        structured_config:
+          vrfs:
+            - name: "INTERNET"
+              ipv6_routing: true
+          router_general:
+            control_functions:
+              code_units:
+                - name: INTERNET_FILTERS
+                  content: "{{ lookup('file', 'internet_filters.rcf') }}"
+        bgp: # More BGP Structured Config within the VRF - not under the parent BGP
+          router_id: "none"
+          structured_config:
+            rd:  # Nullify AVD RD generation, utilize Auto-RD instead
+            redistribute:
+              connected:
+                enabled: true
+                rcf: "REDISTRIBUTE_INTERNET()" # Sets communities
+              static:
+                enabled: true
+                rcf: "REDISTRIBUTE_INTERNET()" # Sets communities
+          raw_eos_cli: "local-as {{ quick_customer_local_as_number }}"
+        ########## END OF STRUCTURED CONFIG ##########
+        # Best Practice - Pin static routes at the border routers for advertisements & default null0
+        static_routes:
+          - prefix: "0.0.0.0/0"
+            distance: 250
+            interface: "null0"
+            name: "DEFAULT_V4_ROUTE_PIN"
+            nodes: ["TRANSIT-EDGE-01", "TRANSIT-EDGE-02"]
+        # Best Practice - ALL Internet VRF Routers (no nodes filter) get BGP Blackhole static route
+          - prefix: "192.0.2.1/32"
+            interface: "null0"
+            distance: 1
+            name: "BLACKHOLE"
+        # Best Practice - Pin static routes at the border routers for advertisements & default null0
+        ipv6_static_routes:
+          - prefix: "0::0/0"
+            distance: 250
+            interface: "null0"
+            name: "DEFAULT_V6_ROUTE_PIN"
+            nodes: ["TRANSIT-EDGE-01", "TRANSIT-EDGE-02"]
+        # Best Practice - ALL Internet VRF Routers (no nodes filter) get BGP Blackhole static route
+          - prefix: "100::1/128"
+            distance: 250
+            interface: "null0"
+            name: "PROVIDER_SPACE_PINNED"
+        # Example native L3 Interfaces
+        l3_interfaces:
+          - description: "TRANSIT_A Peering"
+            nodes: ["TRANSIT-EDGE-01"]
+            interfaces: ["Ethernet24/1"]
+            ip_addresses: ["80.0.0.1/31"]
+            structured_config: # AVD requires Structured Config for IPv6
+              ipv6_enable: true
+              ipv6_address: "2601::1/127"
+              ipv6_nd_ra_disabled: true
+          - description: "Brownfield Network CORE-01 Peering"
+            nodes: ["CENTRAL-01"]
+            interfaces: ["Ethernet23/1"]
+            ip_addresses: ["172.31.255.0/31"]
+            structured_config: # AVD requires Structured Config for IPv6
+              ipv6_enable: true
+              ipv6_address: "2601::1/127"
+              ipv6_nd_ra_disabled: true
+        # L3 LACP Interface to peer - Even single links are best practice if you can
+        l3_port_channels:
+          - description: "TRANSIT_B Peering"
+            name: "Port-Channel10"
+            node: "TRANSIT-EDGE-02"
+            ip_address: "80.0.0.3/31"
+            member_interfaces:
+              - name: "Ethernet24/1"
+                peer: "TRANSIT-B-RTR-01"
+                peer_interface: "TRANSIT_B Hu1/1/3/3"
+              - name: "Ethernet23/1"
+                peer: "TRANSIT-B-RTR-01"
+                peer_interface: "TRANSIT_B Hu1/2/3/3"
+            structured_config: # AVD requires Structured Config for IPv6
+              ipv6_enable: true
+              ipv6_address: "2602::1/127"
+              ipv6_nd_ra_disabled: true
+        # Example peer group for faking confederations for brownfield
+        bgp_peer_groups:
+          - name: "PSEUDO_CONFED"
+            local_as: 65001
+            remote_as: 65002
+        # Example eBGP IPv4 Transit Peers
+        bgp_peers:
+          - description: "TRANSIT_A IPv4 Peering"
+            nodes: ["TRANSIT-EDGE-01"]
+            ip_address: "80.0.0.0"
+            remote_as: 64512
+            shutdown: false
+          - description: "TRANSIT_B IPv4 Peering"
+            nodes: ["TRANSIT-EDGE-02"]
+            ip_address: "80.0.0.2"
+            remote_as: 64511
+            shutdown: false
+        # Example eBGP IPv6 Transit Peers
+          - description: "TRANSIT-01 IPv6 Peering"
+            nodes: ["TRANSIT-EDGE-01"]
+            ip_address: "2601::0"
+            remote_as: 64512
+            shutdown: false
+          - description: "TRANSIT-02 IPv6 Peering"
+            nodes: ["TRANSIT-EDGE-02"]
+            ip_address: "2602::0"
+            remote_as: 64511
+            shutdown: false
+        # Example Downstream Brownfield Network with Fake Confederation using private ASNs
+          - description: "LEGACY-CORE-01"
+            nodes: ["CENTRAL-01"]
+            peer_group: "PSEUDO_CONFED"
+            ip_address: "172.31.255.0"
+            shutdown: false
+        # CGN Specific - Import CG-NAT Routes for IPv6 from the CGN VRF
+        additional_route_targets:
+          - type: "import"
+            address_family: "evpn"
+            route_target: "65000:4" # CG_NAT VRF
+          - type: "import"
+            address_family: "evpn"
+            route_target: "rcf FILTER_INTERNET_IMPORTS()"
+        # Virtual L3 Interfaces for EVPN All-Active EVPN Anycast Gateways
+        # SVIs are only built on nodes that have connected endpoints with the SVI VLAN
+        svis:
+          - id: 1001
+            name: "PON-SHELF-01_STATIC"
+            description: "PON: PON-SHELF-01 Static IPs"
+            ip_address_virtual: "198.51.101.1/24"
+            ipv6_address_virtuals: ["2001:db8:8001:0001::1/64"]
+            profile: "AUTO-RD"
+          - id: 1101
+            name: "PON-SHELF-02_STATIC"
+            description: "PON: PON-SHELF-02 Static IPs"
+            ip_address_virtual: "198.51.102.1/24"
+            ipv6_address_virtuals: ["2001:db8:8001:0002::1/64"]
+            profile: "AUTO-RD"

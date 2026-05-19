@@ -1,0 +1,5 @@
+venv/
+collections/
+.venv/
+.vscode/
+.DS_STORE

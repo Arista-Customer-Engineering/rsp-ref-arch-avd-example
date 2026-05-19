@@ -1,0 +1,85 @@
+########################################################################################################################
+# Policies and profiles shared by all Provider Edge Elements
+########################################################################################################################
+services_cg_nat:
+  - name: "CG-NAT Customer Data Services"
+    mac_vrf_id_base: 40000
+    vrfs:
+      - name: "CG_NAT"
+        structured_config:
+          vrfs:
+            - name: "CG_NAT"
+              ipv6_routing: true
+          router_general:
+            control_functions:
+              code_units:
+                - name: CG_NAT_FILTERS
+                  content: "{{ lookup('file', 'cg_nat_filters.rcf') }}"
+        description: "CG_NAT"
+        address_families: [ "evpn" ]
+        vrf_id: 4
+        bgp:
+          router_id: "none"
+          structured_config:
+            rd:  # Nullify AVD RD generation, utilize Auto-RD instead
+        vtep_diagnostic:
+          loopback: 4
+          loopback_description: "LOOPACK: CG_NAT Loopback"
+          loopback_ip_range: "{{quick_lo4_vrf_cg_nat}}"
+          loopback_ipv6_range: "{{quick_lo4_vrf_cg_nat_v6}}"
+          hardware_forwarding: true
+        redistribute_static: true
+        redistribute_connected: true
+        # Layer 3 interfaces to CG-NAT Appliance
+        l3_interfaces:
+          - nodes: ["CENTRAL-01"]
+            interfaces: ["Ethernet20.20"]
+            descriptions: ["CG-NAT-01"]
+            ip_addresses: ["192.51.100.15/31"]
+          - nodes: ["CENTRAL-02"]
+            interfaces: ["Ethernet20.20"]
+            descriptions: ["CG-NAT-02"]
+            ip_addresses: ["192.51.100.17/31"]
+        # CG-NAT Appliance Peer Group
+        bgp_peer_groups:
+          - name: "CG_NAT_APPLIANCE_CG_NAT_VRF"
+            local_as: 65000
+            remote_as: 65100
+            default_originate:
+              enabled: true
+              always: true
+            route_map_in: "DEFAULT_ONLY"
+        # CG-NAT Appliance eBGP Peerings
+        bgp_peers:
+          - nodes: ["CENTRAL-01"]
+            description: "CG-NAT-01 Port 1"
+            peer_group: "CG_NAT_APPLIANCE_CG_NAT_VRF"
+            ip_address: "198.51.100.14"
+          - nodes: ["CENTRAL-01"]
+            description: "CG-NAT-02 Port 1"
+            peer_group: "CG_NAT_APPLIANCE_CG_NAT_VRF"
+            ip_address: "198.51.100.16"
+        # Used for IPv6 Default Route Leaking into CGN VRF
+        additional_route_targets:
+          - type: "import"
+            address_family: "evpn"
+            route_target: "65000:2" # INTERNET VRF
+          - type: "import"
+            address_family: "evpn"
+            route_target: "rcf FILTER_CG_NAT_IMPORTS()"
+        # PON Virtual Gateways
+        svis:
+          - id: 1002
+            rd_override: "auto"
+            enabled: true
+            profile: "CGN DHCP"
+            name: "PON-SHELF-01_CGN"
+            ip_address_virtual: "100.64.0.1/22"
+            ipv6_address_virtuals: ["2001:db8:8002:0001::1/64"]
+          - id: 1102
+            rd_override: "auto"
+            enabled: true
+            profile: "CGN DHCP"
+            name: "PON-SHELF-02_CGN"
+            ip_address_virtual: "100.64.4.1/22"
+            ipv6_address_virtuals: ["2001:db8:8002:0002::1/64"]

@@ -1,0 +1,13 @@
+- name: Configuration deployment
+  hosts: MPLS
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Deploy configurations and tags to CloudVision
+      ansible.builtin.import_role:
+        name: arista.avd.cv_deploy
+      vars:
+        cv_server: # YOUR CV SERVER
+        cv_token: # YOUR CV TOKEN
+        cv_register_detailed_results: true
+        cv_skip_missing_devices: true
