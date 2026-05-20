@@ -18,13 +18,12 @@
 
 | POD | Type | Node | Management IP | Platform | Provisioned in CloudVision | Serial Number |
 | --- | ---- | ---- | ------------- | -------- | -------------------------- | ------------- |
-| mpls | pe_full | CENTRAL-01 | 192.168.128.1/24 | 7280CR3K-36A | Provisioned | - |
-| mpls | pe_full | CENTRAL-02 | 192.168.128.2/24 | 7280CR3K-36A | Provisioned | - |
-| mpls | awe_rr | CENTRAL-AWE-01 | 192.168.128.3/24 | 7230R-4TX-4S | Provisioned | - |
-| mpls | pe_partial | FIZZBUZZ-01 | 192.168.128.4/24 | 7280SR3-40YC6 | Provisioned | - |
-| mpls | pe_partial | FIZZBUZZ-02 | 192.168.128.5/24 | 7280SR3-40YC6 | Provisioned | - |
-| mpls | pe_rr | TRANSIT-EDGE-01 | 192.168.128.6/24 | 7280CR3K-36A | Provisioned | - |
-| mpls | pe_rr | TRANSIT-EDGE-02 | 192.168.128.7/24 | 7280CR3K-36A | Provisioned | - |
+| mpls | pe_full | eos1 | 192.168.0.10/24 | vEOS | Provisioned | - |
+| mpls | pe_full | eos3 | 192.168.0.12/24 | vEOS | Provisioned | - |
+| mpls | pe_full | eos4 | 192.168.0.13/24 | vEOS | Provisioned | - |
+| mpls | pe_full | eos6 | 192.168.0.15/24 | vEOS | Provisioned | - |
+| mpls | pe_full | eos7 | 192.168.0.16/24 | vEOS | Provisioned | - |
+| mpls | pe_rr | eos8 | 192.168.0.17/24 | vEOS | Provisioned | - |
 
 > Provision status is based on Ansible inventory declaration and do not represent real status from CloudVision.
 
@@ -36,17 +35,13 @@
 ## Fabric Topology
 
 | Type | Node | Node Interface | Peer Type | Peer Node | Peer Interface |
-| ---- | ---- | -------------- | --------- | ----------| -------------- |
-| pe_full | CENTRAL-01 | Ethernet23/1 | pe_partial | FIZZBUZZ-02 | Ethernet45/1 |
-| pe_full | CENTRAL-01 | Ethernet24/1 | awe_rr | CENTRAL-AWE-01 | Ethernet7 |
-| pe_full | CENTRAL-01 | Ethernet31/1 | pe_rr | TRANSIT-EDGE-01 | Ethernet31/1 |
-| pe_full | CENTRAL-01 | Ethernet35/1 | pe_full | CENTRAL-02 | Ethernet35/1 |
-| pe_full | CENTRAL-02 | Ethernet24/1 | awe_rr | CENTRAL-AWE-01 | Ethernet6 |
-| pe_full | CENTRAL-02 | Ethernet31/1 | pe_rr | TRANSIT-EDGE-02 | Ethernet31/1 |
-| pe_partial | FIZZBUZZ-01 | Ethernet45/1 | pe_rr | TRANSIT-EDGE-01 | Ethernet24/1 |
-| pe_partial | FIZZBUZZ-01 | Ethernet46/1 | pe_partial | FIZZBUZZ-02 | Ethernet46/1 |
-| pe_rr | TRANSIT-EDGE-01 | Ethernet33/1 | pe_rr | TRANSIT-EDGE-02 | Ethernet33/1 |
-| pe_rr | TRANSIT-EDGE-01 | Ethernet35/1 | pe_rr | TRANSIT-EDGE-02 | Ethernet35/1 |
+| ---- | ---- | -------------- | --------- | --------- | -------------- |
+| pe_full | eos1 | Ethernet2 | pe_full | eos7 | Ethernet3 |
+| pe_full | eos1 | Ethernet4 | pe_full | eos6 | Ethernet4 |
+| pe_full | eos3 | Ethernet2 | pe_full | eos7 | Ethernet1 |
+| pe_full | eos3 | Ethernet5 | pe_full | eos4 | Ethernet5 |
+| pe_full | eos4 | Ethernet2 | pe_rr | eos8 | Ethernet1 |
+| pe_full | eos6 | Ethernet2 | pe_rr | eos8 | Ethernet3 |
 
 ## Fabric IP Allocation
 
@@ -59,37 +54,34 @@
 
 | Node | Node Interface | Node IP Address | Peer Node | Peer Interface | Peer IP Address |
 | ---- | -------------- | --------------- | --------- | -------------- | --------------- |
-| CENTRAL-01 | Ethernet23/1 | 172.31.255.0/31 | FIZZBUZZ-02 | Ethernet45/1 | None |
 
 ### Loopback Interfaces (BGP EVPN Peering)
 
 | Loopback Pool | Available Addresses | Assigned addresses | Assigned Address % |
 | ------------- | ------------------- | ------------------ | ------------------ |
-| 172.16.0.0/24 | 256 | 7 | 2.74 % |
+| 172.16.0.0/24 | 256 | 6 | 2.35 % |
 
 ### Loopback0 Interfaces Node Allocation
 
 | POD | Node | Loopback0 |
 | --- | ---- | --------- |
-| mpls | CENTRAL-01 | 172.16.0.1/32 |
-| mpls | CENTRAL-02 | 172.16.0.2/32 |
-| mpls | CENTRAL-AWE-01 | 172.16.0.3/32 |
-| mpls | FIZZBUZZ-01 | 172.16.0.4/32 |
-| mpls | FIZZBUZZ-02 | 172.16.0.5/32 |
-| mpls | TRANSIT-EDGE-01 | 172.16.0.6/32 |
-| mpls | TRANSIT-EDGE-02 | 172.16.0.7/32 |
+| mpls | eos1 | 172.16.0.1/32 |
+| mpls | eos3 | 172.16.0.3/32 |
+| mpls | eos4 | 172.16.0.4/32 |
+| mpls | eos6 | 172.16.0.6/32 |
+| mpls | eos7 | 172.16.0.7/32 |
+| mpls | eos8 | 172.16.0.8/32 |
 
 ### ISIS CLNS interfaces
 
 | POD | Node | CLNS Address |
 | --- | ---- | ------------ |
-| mpls | CENTRAL-01 | 49.0001.1720.1600.0001.00 |
-| mpls | CENTRAL-02 | 49.0001.1720.1600.0002.00 |
-| mpls | CENTRAL-AWE-01 | 49.0001.1720.1600.0003.00 |
-| mpls | FIZZBUZZ-01 | 49.0001.1720.1600.0004.00 |
-| mpls | FIZZBUZZ-02 | 49.0001.1720.1600.0005.00 |
-| mpls | TRANSIT-EDGE-01 | 49.0001.1720.1600.0006.00 |
-| mpls | TRANSIT-EDGE-02 | 49.0001.1720.1600.0007.00 |
+| mpls | eos1 | 49.0001.1720.1600.0001.00 |
+| mpls | eos3 | 49.0001.1720.1600.0003.00 |
+| mpls | eos4 | 49.0001.1720.1600.0004.00 |
+| mpls | eos6 | 49.0001.1720.1600.0006.00 |
+| mpls | eos7 | 49.0001.1720.1600.0007.00 |
+| mpls | eos8 | 49.0001.1720.1600.0008.00 |
 
 ### VTEP Loopback VXLAN Tunnel Source Interfaces (VTEPs Only)
 

@@ -1,0 +1,14 @@
+  # - id: 1
+  #   profile: UNDERLAY
+  #   nodes:
+  #   - eos1
+  #   - eos7
+  #   port_channel:
+  #     mode: active
+  #     nodes_child_interfaces:
+  #     - node: eos1
+  #       interfaces:
+  #       - Ethernet2
+  #     - node: eos7
+  #       interfaces:
+  #       - Ethernet3
