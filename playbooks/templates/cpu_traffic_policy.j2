@@ -5,10 +5,10 @@ variables available from a host during a playbook run.
 AVD doesn't currently support all of the features we require in the `eos_cli_config_gen`.
 -#}
 {% set underlay_loopbacks = [] -%}
-{{ underlay_loopbacks.append(pe_partial.defaults.loopback_ipv4_pool) -}}
-{{ underlay_loopbacks.append(pe_full.defaults.loopback_ipv4_pool) -}}
-{{ underlay_loopbacks.append(pe_rr.defaults.loopback_ipv4_pool) -}}
-{{ underlay_loopbacks.append(awe_rr.defaults.loopback_ipv4_pool) -}}
+{% if pe_partial is defined %}{{ underlay_loopbacks.append(pe_partial.defaults.loopback_ipv4_pool) -}}{% endif %}
+{% if pe_full is defined %}{{ underlay_loopbacks.append(pe_full.defaults.loopback_ipv4_pool) -}}{% endif %}
+{% if pe_rr is defined %}{{ underlay_loopbacks.append(pe_rr.defaults.loopback_ipv4_pool) -}}{% endif %}
+{% if awe_rr is defined %}{{ underlay_loopbacks.append(awe_rr.defaults.loopback_ipv4_pool) -}}{% endif %}
 
 {% if hostvars[inventory_hostname]["switch"]["platform"] is defined %}
 {% if "veos" not in hostvars[inventory_hostname]["switch"]["platform"] %}

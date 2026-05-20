@@ -76,19 +76,13 @@ custom_structured_config_management_console:
 # Network Time Protocol
 #  - DNS is _NOT_ used here so that we can add COPP policies to NTP
 #  - NTP can only be enabled in a single VRF
-custom_structured_config_ntp:
+ntp_settings:
+  server_vrf: "OOB"
   servers:
   - name: 192.5.41.209   # ntp2.usno.navy.mil
-    vrf: "INBAND_MGMT"
-    preferred: true
-  - name: 192.5.41.40   # tick.usno.navy.mil
-    vrf: "INBAND_MGMT"
-  - name: 192.5.41.41   # tock.usno.navy.mil
-    vrf: "INBAND_MGMT"
-  - name: 18.26.4.105   # bonehed.lcs.mit.edu
-    vrf: "INBAND_MGMT"
-  - name: 209.51.161.238   # clock.nyc.he.net
-    vrf: "INBAND_MGMT"
+  - name: 192.5.41.40    # tick.usno.navy.mil
+  - name: 192.5.41.41    # tock.usno.navy.mil
+  - name: 18.26.4.105    # bonehed.lcs.mit.edu
 
 # DNS Resolution
 custom_structured_config_ip_name_servers:
@@ -104,9 +98,9 @@ custom_structured_config_ip_name_servers:
 ##############################################################################
 # Templates
 custom_templates:
-  # - "tcam.j2" # TCAM Policy - only thing that crashes on ceos
-  - "cpu_traffic_policy.j2" # CPU Traffic Policy
-  - "counters.j2" # Hardware Counters
+  # - "templates/tcam.j2" # TCAM Policy - only thing that crashes on ceos
+  - "templates/cpu_traffic_policy.j2" # CPU Traffic Policy
+  - "templates/counters.j2" # Hardware Counters
 
 # SSH Settings
 custom_structured_config_management_ssh:

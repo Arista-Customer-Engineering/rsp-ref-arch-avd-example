@@ -19,29 +19,19 @@ all:
               vars:
                 type: pe_full
               hosts:
-                CENTRAL-01:
-                  ansible_host: 192.168.128.1
-                CENTRAL-02:
-                  ansible_host: 192.168.128.2
-            pe_partial:
-              vars:
-                type: pe_partial
-              hosts:
-                FIZZBUZZ-01:
-                  ansible_host: 192.168.128.4
-                FIZZBUZZ-02:
-                  ansible_host: 192.168.128.5
+                eos1:
+                  ansible_host: 192.168.0.10
+                eos3:
+                  ansible_host: 192.168.0.12
+                eos4:
+                  ansible_host: 192.168.0.13
+                eos6:
+                  ansible_host: 192.168.0.15
+                eos7:
+                  ansible_host: 192.168.0.16
             pe_rr:
               vars:
                 type: pe_rr
               hosts:
-                TRANSIT-EDGE-01:
-                  ansible_host: 192.168.128.6
-                TRANSIT-EDGE-02:
-                  ansible_host: 192.168.128.7
-        awe_rr:
-          vars:
-            type: awe_rr
-          hosts:
-            CENTRAL-AWE-01:
-              ansible_host: 192.168.128.3
+                eos8:
+                  ansible_host: 192.168.0.17

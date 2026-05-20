@@ -71,19 +71,18 @@ pe_full:
     mpls_overlay_role: client
     evpn_role: client
     mpls_route_reflectors:
-    - TRANSIT-EDGE-01
-    - TRANSIT-EDGE-02
-    - CENTRAL-AWE-01
+    - eos8
     filter:
       always_include_vrfs_in_tenants:
       - Inband Management
-      - DHCP Relay
-      - INTERNET
       only_vlans_in_use: true
-    raw_eos_cli: "\n                router bgp 65000\n                 route-distinguisher\n\
-      \                   assignment auto address-family l2-evpn\n               \
-      \    assignment auto address-family l3-vrf\n                   address-family
-      evpn\n                      route type ethernet-segment route-target auto"
+    raw_eos_cli: |
+      router bgp 65000
+         route-distinguisher
+         assignment auto address-family l2-evpn
+         assignment auto address-family l3-vrf
+         address-family evpn
+            route type ethernet-segment route-target auto
     structured_config:
       ip_community_lists:
       - name: PROVIDER
@@ -127,7 +126,6 @@ pe_full:
       router_bgp:
         peer_groups:
         - name: MPLS-OVERLAY-PEERS-PARTIAL
-          type: mpls
           update_source: Loopback0
           bfd: false
           send_community: all
@@ -148,120 +146,28 @@ pe_full:
           peer_groups:
           - name: MPLS-OVERLAY-PEERS-PARTIAL
             activate: true
-            default_route_target:
-              only: true
         neighbors: []
   nodes:
-  - name: CENTRAL-01
+  - name: eos1
     id: 1
-    platform: 7280CR3K-36A
-    mgmt_ip: 192.168.128.1/24
-  - name: CENTRAL-02
-    id: 2
-    platform: 7280CR3K-36A
-    mgmt_ip: 192.168.128.2/24
-pe_partial:
-  defaults:
-    platform: Undefined
-    virtual_router_mac_address: 00:c1:00:00:00:11
-    node_sid_base: 0
-    is_type: level-2
-    isis_system_id_prefix: '0000.0000'
-    loopback_ipv4_pool: "{{quick_lo0_vrf_default_underlay}}"
-    overlay_address_families:
-    - evpn
-    mpls_overlay_role: client
-    evpn_role: client
-    mpls_route_reflectors:
-    - TRANSIT-EDGE-01
-    - TRANSIT-EDGE-02
-    - CENTRAL-AWE-01
-    filter:
-      always_include_vrfs_in_tenants:
-      - Inband Management
-      - DHCP Relay
-      - INTERNET
-      only_vlans_in_use: true
-    raw_eos_cli: "\n                router bgp 65000\n                 route-distinguisher\n\
-      \                   assignment auto address-family l2-evpn\n               \
-      \    assignment auto address-family l3-vrf\n                   address-family
-      evpn\n                      route type ethernet-segment route-target auto"
-    structured_config:
-      ip_community_lists:
-      - name: PROVIDER
-        entries:
-        - action: permit
-          communities:
-          - 65000:64496
-      - name: BLACKHOLE
-        entries:
-        - action: permit
-          communities:
-          - 65000:666
-      - name: TRANSIT
-        entries:
-        - action: permit
-          communities:
-          - 65000:1000
-      - name: CACHES
-        entries:
-        - action: permit
-          communities:
-          - 65000:2000
-      - name: PEERINGS
-        entries:
-        - action: permit
-          communities:
-          - 65000:3000
-      - name: CUSTOMERS
-        entries:
-        - action: permit
-          communities:
-          - 65000:4000
-      router_isis:
-        address_family_ipv4:
-          bfd_all_interfaces: true
-      router_general:
-        control_functions:
-          code_units:
-          - name: MPLS_EVPN
-            content: "{{ lookup('file', 'mpls_evpn.rcf') }}"
-      router_bgp:
-        peer_groups:
-        - name: MPLS-OVERLAY-PEERS-PARTIAL
-          type: mpls
-          update_source: Loopback0
-          bfd: false
-          send_community: all
-          maximum_routes: 0
-          remote_as: '65000'
-          route_reflector_client: false
-        address_family_evpn:
-          peer_groups:
-          - name: MPLS-OVERLAY-PEERS
-            activate: true
-            rcf_in: IMPORT_ALL()
-            rcf_out: EXPORT_MPLS_OVERLAY_PEERS_FULL()
-          - name: MPLS-OVERLAY-PEERS-PARTIAL
-            activate: true
-            rcf_in: IMPORT_ALL()
-            rcf_out: EXPORT_MPLS_OVERLAY_PEERS_PARTIAL()
-        address_family_rtc:
-          peer_groups:
-          - name: MPLS-OVERLAY-PEERS-PARTIAL
-            activate: true
-            default_route_target:
-              only: true
-        neighbors: []
-  nodes:
-  - name: FIZZBUZZ-01
+    platform: vEOS
+    mgmt_ip: 192.168.0.10/24
+  - name: eos3
+    id: 3
+    platform: vEOS
+    mgmt_ip: 192.168.0.12/24
+  - name: eos4
     id: 4
-    platform: 7280SR3-40YC6
-    mgmt_ip: 192.168.128.4/24
-  - name: FIZZBUZZ-02
-    id: 5
-    platform: 7280SR3-40YC6
-    mgmt_ip: 192.168.128.5/24
+    platform: vEOS
+    mgmt_ip: 192.168.0.13/24
+  - name: eos6
+    id: 6
+    platform: vEOS
+    mgmt_ip: 192.168.0.15/24
+  - name: eos7
+    id: 7
+    platform: vEOS
+    mgmt_ip: 192.168.0.16/24            
 pe_rr:
   defaults:
     platform: Undefined
@@ -274,20 +180,17 @@ pe_rr:
     - evpn
     mpls_overlay_role: server
     evpn_role: server
-    mpls_route_reflectors:
-    - TRANSIT-EDGE-01
-    - TRANSIT-EDGE-02
-    - CENTRAL-AWE-01
     filter:
       always_include_vrfs_in_tenants:
       - Inband Management
-      - DHCP Relay
-      - INTERNET
       only_vlans_in_use: true
-    raw_eos_cli: "\n                router bgp 65000\n                 route-distinguisher\n\
-      \                   assignment auto address-family l2-evpn\n               \
-      \    assignment auto address-family l3-vrf\n                   address-family
-      evpn\n                      route type ethernet-segment route-target auto"
+    raw_eos_cli: |
+      router bgp 65000
+         route-distinguisher
+         assignment auto address-family l2-evpn
+         assignment auto address-family l3-vrf
+         address-family evpn
+            route type ethernet-segment route-target auto
     structured_config:
       ip_community_lists:
       - name: PROVIDER
@@ -331,7 +234,6 @@ pe_rr:
       router_bgp:
         peer_groups:
         - name: MPLS-OVERLAY-PEERS-PARTIAL
-          type: mpls
           update_source: Loopback0
           bfd: false
           send_community: all
@@ -354,132 +256,17 @@ pe_rr:
             activate: true
             default_route_target:
               only: true
-        neighbors:
-        - peer: FIZZBUZZ-01
-          description: FIZZBUZZ-01_Loopback0
-          ip_address: 172.16.0.4
-          peer_group: MPLS-OVERLAY-PEERS-PARTIAL
-        - peer: FIZZBUZZ-02
-          description: FIZZBUZZ-02_Loopback0
-          ip_address: 172.16.0.5
-          peer_group: MPLS-OVERLAY-PEERS-PARTIAL
+        # neighbors:
+        # - peer: FIZZBUZZ-01
+        #   description: FIZZBUZZ-01_Loopback0
+        #   ip_address: 172.16.0.4
+        #   peer_group: MPLS-OVERLAY-PEERS-PARTIAL
+        # - peer: FIZZBUZZ-02
+        #   description: FIZZBUZZ-02_Loopback0
+        #   ip_address: 172.16.0.5
+        #   peer_group: MPLS-OVERLAY-PEERS-PARTIAL
   nodes:
-  - name: TRANSIT-EDGE-01
-    id: 6
-    platform: 7280CR3K-36A
-    mgmt_ip: 192.168.128.6/24
-  - name: TRANSIT-EDGE-02
-    id: 7
-    platform: 7280CR3K-36A
-    mgmt_ip: 192.168.128.7/24
-awe_rr:
-  defaults:
-    platform: Undefined
-    virtual_router_mac_address: 00:c1:00:00:00:11
-    node_sid_base: 0
-    is_type: level-2
-    isis_system_id_prefix: '0000.0000'
-    loopback_ipv4_pool: "{{quick_lo0_vrf_default_underlay}}"
-    overlay_address_families:
-    - evpn
-    mpls_overlay_role: server
-    evpn_role: server
-    mpls_route_reflectors: []
-    filter:
-      always_include_vrfs_in_tenants:
-      - Inband Management
-      - DHCP Relay
-      - INTERNET
-      only_vlans_in_use: true
-    raw_eos_cli: "\n                router bgp 65000\n                 route-distinguisher\n\
-      \                   assignment auto address-family l2-evpn\n               \
-      \    assignment auto address-family l3-vrf\n                   address-family
-      evpn\n                      route type ethernet-segment route-target auto"
-    structured_config:
-      ip_community_lists:
-      - name: PROVIDER
-        entries:
-        - action: permit
-          communities:
-          - 65000:64496
-      - name: BLACKHOLE
-        entries:
-        - action: permit
-          communities:
-          - 65000:666
-      - name: TRANSIT
-        entries:
-        - action: permit
-          communities:
-          - 65000:1000
-      - name: CACHES
-        entries:
-        - action: permit
-          communities:
-          - 65000:2000
-      - name: PEERINGS
-        entries:
-        - action: permit
-          communities:
-          - 65000:3000
-      - name: CUSTOMERS
-        entries:
-        - action: permit
-          communities:
-          - 65000:4000
-      router_isis:
-        address_family_ipv4:
-          fast_reroute_ti_lfa: null
-        set_overload_bit:
-          enabled: true
-        segment_routing_mpls: null
-      router_general:
-        control_functions:
-          code_units:
-          - name: MPLS_EVPN
-            content: "{{ lookup('file', 'mpls_evpn.rcf') }}"
-      router_bgp:
-        peer_groups:
-        - name: MPLS-OVERLAY-PEERS-PARTIAL
-          type: mpls
-          update_source: Loopback0
-          bfd: false
-          send_community: all
-          maximum_routes: 0
-          remote_as: '65000'
-          route_reflector_client: false
-        address_family_evpn:
-          peer_groups:
-          - name: MPLS-OVERLAY-PEERS
-            activate: true
-            rcf_in: IMPORT_ALL()
-            rcf_out: EXPORT_MPLS_OVERLAY_PEERS_FULL()
-          - name: MPLS-OVERLAY-PEERS-PARTIAL
-            activate: true
-            rcf_in: IMPORT_ALL()
-            rcf_out: EXPORT_MPLS_OVERLAY_PEERS_PARTIAL()
-        address_family_rtc:
-          peer_groups:
-          - name: MPLS-OVERLAY-PEERS-PARTIAL
-            activate: true
-            default_route_target:
-              only: true
-        neighbors:
-        - peer: FIZZBUZZ-01
-          description: FIZZBUZZ-01_Loopback0
-          ip_address: 172.16.0.4
-          peer_group: MPLS-OVERLAY-PEERS-PARTIAL
-        - peer: FIZZBUZZ-02
-          description: FIZZBUZZ-02_Loopback0
-          ip_address: 172.16.0.5
-          peer_group: MPLS-OVERLAY-PEERS-PARTIAL
-      platform:
-        sfe:
-          data_plane_cpu_allocation_max: 2
-      mpls:
-        ip: false
-  nodes:
-  - name: CENTRAL-AWE-01
-    id: 3
-    platform: 7230R-4TX-4S
-    mgmt_ip: 192.168.128.3/24
+  - name: eos8
+    id: 8
+    platform: vEOS
+    mgmt_ip: 192.168.0.17/24

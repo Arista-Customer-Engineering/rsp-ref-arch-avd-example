@@ -3,3 +3,5 @@ collections/
 .venv/
 .vscode/
 .DS_STORE
+.claude/
+.specstory/
